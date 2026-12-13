@@ -1,0 +1,27 @@
+{
+  "name": "Pixel20012 VRChat",
+  "author": "Pixel20012",
+  "url": "https://pixel20012.github.io/vpm/index.json",
+  "id": "io.github.pixel20012.vpm",
+  "packages": {
+    "io.github.pixel20012.ai-slop": {
+      "versions": {
+        "1.0.0": {
+          "name": "io.github.pixel20012.ai-slop",
+          "displayName": "AI Slop",
+          "version": "1.0.0",
+          "unity": "2022.3",
+          "author": {
+            "name": "Pixel20012"
+          },
+          "description": "Pop-art can with embossed lettering and an orbiting Poiyomi text experiment.",
+          "vpmDependencies": {
+            "com.poiyomi.toon": "10.0.32"
+          },
+          "url": "https://pixel20012.github.io/vpm/io.github.pixel20012.ai-slop-1.0.0.zip",
+          "zipSHA256": "3668468e45857e374b182d167cf1824657b44eacdab523e01178ea15d68acd2c"
+        }
+      }
+    }
+  }
+}
