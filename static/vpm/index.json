@@ -22,6 +22,27 @@
           "zipSHA256": "3668468e45857e374b182d167cf1824657b44eacdab523e01178ea15d68acd2c"
         }
       }
+    },
+    "io.github.pixel20012.holtzman-shield": {
+      "versions": {
+        "1.0.0": {
+          "name": "io.github.pixel20012.holtzman-shield",
+          "displayName": "Holtzman Shield",
+          "version": "1.0.0",
+          "unity": "2022.3",
+          "author": {
+            "name": "Pixel20012"
+          },
+          "description": "Full-body reactive shield for humanoid VRChat PC avatars. Includes AutoFit, combat contacts and a bilingual installer with Scene view impact previews. Open Tools > Holtzman Shield.",
+          "vpmDependencies": {
+            "com.vrchat.avatars": ">=3.10.7 <4.0.0",
+            "nadena.dev.modular-avatar": ">=1.19.5 <2.0.0",
+            "nadena.dev.ndmf": ">=1.15.3 <2.0.0"
+          },
+          "url": "https://pixel20012.github.io/vpm/io.github.pixel20012.holtzman-shield-1.0.0.zip",
+          "zipSHA256": "a26f3b9f8a0270485123959b366e768c81bb21a5768a2e3dcd2d588ebfedfc03"
+        }
+      }
     }
   }
 }
