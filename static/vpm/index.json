@@ -43,6 +43,28 @@
           "zipSHA256": "a26f3b9f8a0270485123959b366e768c81bb21a5768a2e3dcd2d588ebfedfc03"
         }
       }
+    },
+    "io.github.pixel20012.sode-sleeve-rig": {
+      "versions": {
+        "1.0.0": {
+          "name": "io.github.pixel20012.sode-sleeve-rig",
+          "displayName": "Sode Sleeve Rig",
+          "version": "1.0.0",
+          "unity": "2022.3",
+          "author": {
+            "name": "Pixel20012"
+          },
+          "description": "Build-time sleeve stabilization for humanoid VRChat avatars. Uses Modular Avatar to detect outfit bones and generate the sleeve rig on the NDMF build copy.",
+          "vpmDependencies": {
+            "com.vrchat.avatars": ">=3.10.7 <4.0.0",
+            "nadena.dev.modular-avatar": ">=1.20.1 <2.0.0",
+            "nadena.dev.ndmf": ">=1.15.4 <2.0.0"
+          },
+          "documentationUrl": "https://github.com/pixel20012/pixel20012.github.io/blob/main/static/vpm/sode-sleeve-rig-manual.md",
+          "url": "https://pixel20012.github.io/vpm/io.github.pixel20012.sode-sleeve-rig-1.0.0.zip",
+          "zipSHA256": "cd5af46f98ce18cf4f42db67eeaf65e063a194cbc5f4ebc1204c31b119686af2"
+        }
+      }
     }
   }
 }
