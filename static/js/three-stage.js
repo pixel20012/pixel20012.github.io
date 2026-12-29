@@ -20,6 +20,12 @@ const prefersReducedMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
 ).matches;
 
+// Phones and tablets draw less, to spare the battery: slightly softer, and 30
+// frames a second instead of up to 120.
+const touchScreen = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+const MAX_PIXEL_RATIO = touchScreen ? 1.5 : 2;
+const MIN_FRAME_TIME = touchScreen ? 1000 / 34 : 0; // ms
+
 export function supportsWebGL() {
   try {
     const canvas = document.createElement('canvas');
@@ -65,7 +71,7 @@ export function createStage(container, options = {}) {
   camera.position.z = 600;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
   container.appendChild(renderer.domElement);
 
   const timer = new THREE.Timer();
@@ -83,18 +89,23 @@ export function createStage(container, options = {}) {
     renderer.setSize(width, height, false);
 
     options.onResize?.(scene, camera, { width, height });
+    renderer.render(scene, camera); // resizing wipes the canvas
   }
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
   resize();
 
+  let lastFrame = 0;
+
   function tick(timestamp) {
+    frameId = requestAnimationFrame(tick);
+    if (timestamp - lastFrame < MIN_FRAME_TIME) return;
+    lastFrame = timestamp;
     timer.update(timestamp);
     const delta = timer.getDelta();
     updateCallbacks.forEach((cb) => cb(delta));
     renderer.render(scene, camera);
-    frameId = requestAnimationFrame(tick);
   }
 
   function start() {

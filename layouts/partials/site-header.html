@@ -1,6 +1,8 @@
 <header class="site-header">
     <a class="mark" href="/">P20012://ARCHIVE</a>
-    <nav>
+    {{/* Phones only: opens the links below. Needs no script (popover). */}}
+    <button type="button" class="menu-button" popovertarget="site-menu">Menu</button>
+    <nav id="site-menu" popover aria-label="Main">
         <a href="/" {{ if .IsHome }}aria-current="page"{{ end }}>Home</a>
         <a href="/guestbook/" {{ if eq .RelPermalink "/guestbook/" }}aria-current="page"{{ end }}>Guestbook</a>
         <a href="/archive/" {{ if eq .RelPermalink "/archive/" }}aria-current="page"{{ end }}>Archive</a>

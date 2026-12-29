@@ -5,18 +5,25 @@
 // static/js/three-stage.js in your repo, this import fails and the page
 // just has no background decoration (the wheel itself is unaffected,
 // since this is a separate module).
-
-import * as THREE from 'three';
-import { createStage, supportsWebGL } from '/js/three-stage.js';
+//
+// Three.js is by far the heaviest thing on the site, so it is only fetched
+// once the page itself is done, and not at all when the visitor's phone is set
+// to save data.
 
 const container = document.getElementById('archive-bg-stage');
 
-if (container && supportsWebGL()) {
+async function init() {
+  const [THREE, { createStage }] = await Promise.all([
+    import('three'),
+    import('/js/three-stage.js?v=2'),
+  ]);
+
   // How far right of centre the knot sits, as a fraction of the visible
   // width, so it peeks out past the end of the hero title.
   const OFFSET_X = 0.23;
 
   const stage = createStage(container, { fov: 60, onResize: placeKnot });
+  if (!stage) return; // no WebGL
   stage.camera.position.z = 700;
 
   // Sized to roughly match the 700-unit camera distance above - the
@@ -49,4 +56,9 @@ if (container && supportsWebGL()) {
   });
 
   stage.start();
+}
+
+if (container && !navigator.connection?.saveData) {
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init, { once: true });
 }

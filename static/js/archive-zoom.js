@@ -61,6 +61,7 @@ export function initArchiveZoom(cards, showCard) {
     const { href } = link(card);
     // So Back returns to this card even when the browser reloads the page.
     window.history.replaceState(window.history.state, '', `#${card.dataset.entry}`);
+    window.dispatchEvent(new Event('page-leaving')); // see page-loader.js
     if (canZoomBetweenPages || prefersReducedMotion.matches) {
       window.location.href = href;
       return;

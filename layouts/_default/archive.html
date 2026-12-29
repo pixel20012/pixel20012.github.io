@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pixel20012 Archive</title>
-    <link rel="stylesheet" href="../style.css?v=16">
+    <link rel="stylesheet" href="../style.css?v=17">
     {{ partial "loading-head.html" true }}
     <link rel="stylesheet" href="../archive-zoom.css?v=3">
     <link rel="icon" href="../media/pixel20012/brand-media/thething_singular-64sq.png">
@@ -12,15 +12,15 @@
     <script type="importmap">
     {
       "imports": {
-        "animejs": "https://cdn.jsdelivr.net/npm/animejs@4.4.1/dist/modules/index.js",
-        "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js"
+        "animejs": "https://cdn.jsdelivr.net/npm/animejs@4.4.1/dist/bundles/anime.esm.min.js",
+        "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.min.js"
       }
     }
     </script>
     {{/* blocking="render": the wheel has to be on the right card before the
          zoom back from an entry page starts. */}}
-    <script type="module" src="../js/archive-wheel.js?v=6" blocking="render"></script>
-    <script type="module" src="../js/archive-background.js?v=3" defer></script>
+    <script type="module" src="../js/archive-wheel.js?v=7" blocking="render"></script>
+    <script type="module" src="../js/archive-background.js?v=4" defer></script>
   </head>
   <body data-page="archive" data-rail-context="BURIED NODE" data-rail-detail="LOW LIGHT">
     {{ partial "background.html" . }}
@@ -44,6 +44,9 @@
                ("Archive") and live in content/archive/. */}}
         {{ $entries := .RegularPages.ByDate.Reverse }}
         <div class="archive-wheel-shell" data-archive-wheel-shell>
+
+          {{/* Shown on touch screens only */}}
+          <p class="archive-wheel-hint">Drag the card to turn / Tap to open</p>
 
           <button type="button" class="wheel-edge-button wheel-edge-button--prev" data-wheel-prev aria-label="Previous entry">
             <span aria-hidden="true">▲</span>

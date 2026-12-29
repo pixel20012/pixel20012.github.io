@@ -1,0 +1,34 @@
+{{- /* An <img> that sends phones a copy sized for them. Hugo makes the small WebP
+       copies from static/media/ at build time (see hugo.toml); the original file
+       is never changed, and stays the fallback. Anything Hugo can't resize (SVG,
+       GIF, other sites' pictures) is used as it is. Takes a dict:
+         src, alt
+         widths  pixel widths to make, smallest first
+         sizes   how wide the picture is shown, as in the HTML "sizes" attribute
+         class, style, lazy (optional) */ -}}
+{{- $picture := . -}}
+{{- $full := false -}}
+{{- if hasPrefix .src "/media/" -}}
+  {{- with resources.Get (strings.TrimPrefix "/" .src) -}}
+    {{- if in (slice "png" "jpeg" "webp") .MediaType.SubType -}}{{- $full = . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $set := slice -}}
+{{- if $full -}}
+  {{- /* Phone photos can be stored sideways, with a note saying which way is up. */ -}}
+  {{- if eq $full.MediaType.SubType "jpeg" -}}{{- $full = $full.Filter images.AutoOrient -}}{{- end -}}
+  {{- $widths := slice -}}
+  {{- range .widths -}}
+    {{- $widths = $widths | append (int (math.Min . $full.Width)) -}}
+  {{- end -}}
+  {{- range uniq $widths -}}
+    {{- $copy := $full.Resize (printf "%dx webp q88" .) -}}
+    {{- $set = $set | append (printf "%s %dw" $copy.RelPermalink .) -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ .src }}" alt="{{ .alt }}"
+  {{- with $set }} srcset="{{ delimit . ", " }}" sizes="{{ $picture.sizes }}"{{ end }}
+  {{- with $full }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}
+  {{- with .class }} class="{{ . }}"{{ end }}
+  {{- with .style }} style="{{ . | safeCSS }}"{{ end }}
+  {{- if .lazy }} loading="lazy"{{ end }} decoding="async">

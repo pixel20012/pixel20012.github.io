@@ -42,7 +42,7 @@
     </div>
 
     <div class="hero-logo-slot">
-        <img src="{{ .Params.logo }}" alt="OPL logo">
+        {{ with .Params.logo }}{{ partial "image.html" (dict "src" . "alt" "OPL logo" "widths" (slice 320 640 1040) "sizes" "(max-width: 560px) 62vw, min(42vw, 520px)") }}{{ end }}
         <span>Vector seal loaded</span>
     </div>
 </section>

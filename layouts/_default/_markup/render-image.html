@@ -1,0 +1,2 @@
+{{- /* Pictures inside written content, such as archive entries. */ -}}
+{{- partial "image.html" (dict "src" .Destination "alt" .PlainText "widths" (slice 480 960 1600) "sizes" "(max-width: 920px) 92vw, 1170px" "lazy" true) -}}

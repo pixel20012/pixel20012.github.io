@@ -2,7 +2,7 @@
 <section class="page-hero" id="top">
     <p class="section-label">Licensure / Legal Information</p>
     <div class="hero-header-row">
-        <img class="opl-hero-badge" src="/media/OPL-media/TUA.png" alt="TUA icon" width="120" height="120">
+        {{ partial "image.html" (dict "src" "/media/OPL-media/TUA.png" "alt" "TUA icon" "class" "opl-hero-badge" "widths" (slice 240 360) "sizes" "120px") }}
         <h1>Transformative Use Addendum</h1>
     </div>
     <p>An optional addendum to the Open Pixel License governing transformative use of covered assets.</p>
