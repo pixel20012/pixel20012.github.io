@@ -1,6 +1,6 @@
 ---
-title: "Third entry (delete me)"
-date: 2026-05-25
-status: "PLACEHOLDER"
+title: Third entry (delete me)
+date: 2026-12-29
+status: End of year stuff
 ---
-Another placeholder, same reason.
+Stuff for the end of the year is coming soon!
