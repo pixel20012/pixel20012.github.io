@@ -1,0 +1,127 @@
+/* The zoom between an archive card and that entry's own page.
+   Only the archive page and the entry pages load this file, so the rest of the
+   site keeps its normal page changes. archive-zoom.js picks which card zooms. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.archive-entry {
+  view-transition-name: archive-entry;
+}
+
+.archive-entry > h1 {
+  view-transition-name: archive-entry-title;
+}
+
+/* The header is the same on both pages, so it stays put, above the zoom. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 1;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+/* The frame grows like a window opening, instead of squashing its contents. */
+::view-transition-group(archive-entry) {
+  overflow: clip;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.55s;
+}
+
+/* Swap the small text for the full-size text quickly, so the two are barely
+   readable on top of each other. */
+@keyframes archive-text-out {
+  40%, to { opacity: 0; }
+}
+
+@keyframes archive-text-in {
+  from, 15% { opacity: 0; }
+}
+
+::view-transition-old(archive-entry) {
+  animation-name: archive-text-out;
+}
+
+::view-transition-new(archive-entry) {
+  animation-name: archive-text-in;
+}
+
+/* Both pages are see-through for a moment mid-zoom. Without this the browser's
+   white shows behind them. */
+::view-transition {
+  background: #0c0d0c;
+}
+
+/* Everything around the card rushes past on the way in, and pulls back into
+   place on the way out. */
+@keyframes archive-zoom-past {
+  to { opacity: 0; transform: scale(1.35); }
+}
+
+@keyframes archive-pull-back {
+  from { opacity: 0; transform: scale(1.35); }
+}
+
+.archive-entry-root::view-transition-old(root) {
+  animation-name: archive-zoom-past;
+}
+
+.archive-wheel-root::view-transition-new(root) {
+  animation-name: archive-pull-back;
+}
+
+/* Loading icon (layouts/partials/page-loader.html) */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  color: var(--green);
+  background: rgba(12, 13, 12, 0.72);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.page-loader[hidden] {
+  display: none;
+}
+
+.page-loader svg {
+  width: 112px;
+  height: 112px;
+}
+
+.page-loader line {
+  stroke: currentColor;
+  stroke-width: 34;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: page-loader-bar 1.3s calc(var(--i) * 0.07s) ease-in-out infinite backwards;
+}
+
+@keyframes page-loader-bar {
+  0%, 70%, 100% { opacity: 0.2; transform: scaleY(0.55); }
+  30% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loader line {
+    animation: none;
+  }
+}

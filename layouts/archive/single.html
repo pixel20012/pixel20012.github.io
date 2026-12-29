@@ -1,14 +1,42 @@
-{{- /* Entries only live on the archive wheel, so an entry's own URL just
-       forwards to its card. */ -}}
-{{- $url := printf "%s#%s" .Parent.RelPermalink .File.ContentBaseName -}}
+{{- /* One archive entry at full size. Clicking a card on the wheel zooms into
+       this page; see static/js/archive-zoom.js and static/archive-zoom.css. */ -}}
+{{- $number := 0 -}}
+{{- range $i, $entry := .Parent.RegularPages.ByDate -}}
+  {{- if eq $entry.RelPermalink $.RelPermalink -}}{{- $number = add $i 1 -}}{{- end -}}
+{{- end -}}
+{{- $back := printf "%s#%s" .Parent.RelPermalink .File.ContentBaseName -}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="archive-entry-root">
   <head>
     <meta charset="UTF-8">
-    <title>{{ .Title }}</title>
-    <meta name="robots" content="noindex">
-    <link rel="canonical" href="{{ .Parent.Permalink }}">
-    <meta http-equiv="refresh" content="0; url={{ $url }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{/* Dark from the very first paint, so page changes never flash white. */}}
+    <meta name="color-scheme" content="dark">
+    <title>{{ .Title }} - Pixel20012 Archive</title>
+    <link rel="stylesheet" href="/style.css?v=15">
+    <link rel="stylesheet" href="/archive-zoom.css?v=2">
+    {{/* blocking="render": without it the page can draw before it is ready for
+         the zoom, and the browser then skips the zoom. */}}
+    <script type="module" src="/js/page-loader.js?v=1" blocking="render"></script>
+    <link rel="icon" href="/media/pixel20012/brand-media/thething_singular-64sq.png">
   </head>
-  <body><a href="{{ $url }}">{{ .Title }}</a></body>
+  <body data-page="archive">
+    {{ partial "background.html" . }}
+    {{ partial "site-header.html" . }}
+    {{ partial "archive-rail.html" . }}
+
+    <main>
+      <section class="section final-section archive-entry-section">
+        {{ partial "back-button.html" (dict "url" $back "label" "Back to the Archive") }}
+
+        <article class="archive-post archive-entry">
+          {{ partial "archive-entry-meta.html" (dict "number" $number "page" .) }}
+          <h1>{{ .Title }}</h1>
+          <div class="archive-post__body">{{ .Content }}</div>
+        </article>
+      </section>
+    </main>
+    {{ partial "footer.html" . }}
+    {{ partial "page-loader.html" . }}
+  </body>
 </html>

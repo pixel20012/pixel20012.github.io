@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="archive-wheel-root">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{/* Dark from the very first paint, so page changes never flash white. */}}
+    <meta name="color-scheme" content="dark">
     <title>Pixel20012 Archive</title>
-    <link rel="stylesheet" href="../style.css?v=14">
+    <link rel="stylesheet" href="../style.css?v=15">
+    <link rel="stylesheet" href="../archive-zoom.css?v=2">
+    <script type="module" src="../js/page-loader.js?v=1"></script>
     <link rel="icon" href="../media/pixel20012/brand-media/thething_singular-64sq.png">
 
     <script type="importmap">
@@ -15,7 +19,9 @@
       }
     }
     </script>
-    <script type="module" src="../js/archive-wheel.js?v=3" defer></script>
+    {{/* blocking="render": the wheel has to be on the right card before the
+         zoom back from an entry page starts. */}}
+    <script type="module" src="../js/archive-wheel.js?v=5" blocking="render"></script>
     <script type="module" src="../js/archive-background.js?v=3" defer></script>
   </head>
   <body data-page="archive" data-rail-context="BURIED NODE" data-rail-detail="LOW LIGHT">
@@ -49,12 +55,9 @@
             <div class="archive-wheel__track" data-wheel-track>
               {{ range $i, $entry := $entries }}
               <article class="archive-post" data-wheel-card data-entry="{{ .File.ContentBaseName }}">
-                <p class="archive-post__meta">
-                  <span>FILE {{ printf "%04d" (sub (len $entries) $i) }} / STATUS: {{ .Params.status | default "UNSEALED" }}</span>
-                  {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "1/2/06" }}</time>{{ end }}
-                </p>
-                <h2>{{ .Title }}</h2>
-                <div class="archive-post__body">{{ .Content }}</div>
+                {{ partial "archive-entry-meta.html" (dict "number" (sub (len $entries) $i) "page" .) }}
+                <h2><a href="{{ .RelPermalink }}" data-entry-link draggable="false">{{ .Title }}</a></h2>
+                <div class="archive-post__body" data-entry-body>{{ .Content }}</div>
               </article>
               {{ end }}
             </div>
@@ -83,5 +86,6 @@
       </section>
     </main>
     {{ partial "footer.html" . }}
+    {{ partial "page-loader.html" . }}
   </body>
 </html>

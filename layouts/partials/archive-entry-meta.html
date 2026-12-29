@@ -1,0 +1,6 @@
+{{- /* The "FILE 0001 / STATUS / date" line, shared by the wheel cards and the
+       full entry page. Takes (dict "number" n "page" entry). */ -}}
+<p class="archive-post__meta">
+  <span>FILE {{ printf "%04d" .number }} / STATUS: {{ .page.Params.status | default "UNSEALED" }}</span>
+  {{ with .page.Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "1/2/06" }}</time>{{ end }}
+</p>

@@ -774,7 +774,7 @@ a:active {
   align-items: center;
   gap: 24px;
   flex-wrap: wrap;
-  margin-bottom: 22px;
+  margin: 20px 0 22px;
 }
 
 .opl-hero-badge {
@@ -1125,6 +1125,20 @@ a:active {
   overflow-wrap: anywhere;
 }
 
+.archive-post > h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.archive-post > h2 a:hover,
+.archive-post > h2 a:focus-visible {
+  color: var(--green);
+}
+
+.archive-wheel [data-entry-body] {
+  cursor: pointer;
+}
+
 .archive-post__body {
   color: #b7b9b1;
   line-height: 1.65;
@@ -1146,6 +1160,55 @@ a:active {
 .archive-post__body img {
   max-width: 100%;
   height: auto;
+}
+
+/* On a card, pictures are previews; the entry's own page shows them in full. */
+.archive-wheel .archive-post__body img {
+  max-height: 200px;
+  object-fit: contain;
+}
+
+/* An entry's own page (layouts/archive/single.html) */
+.archive-entry-section {
+  min-height: 100vh;
+  padding-top: 112px;
+}
+
+/* Lines the back button up with the entry below it. */
+.archive-entry-section > .button {
+  margin-left: max(0px, (100% - 1280px) / 2);
+}
+
+.archive-entry {
+  max-width: 1280px;
+  min-height: 65vh;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 56px);
+  border: 2px solid var(--line);
+  background: #0d0e0d;
+}
+
+.archive-entry > h1 {
+  max-width: none;
+  margin: 0 0 32px;
+  font-size: clamp(2.4rem, 6vw, 5.6rem);
+  overflow-wrap: anywhere;
+}
+
+/* Title boxes hug their text, so the text scales evenly during the zoom. */
+.archive-post > h2,
+.archive-entry > h1 {
+  width: fit-content;
+}
+
+.section .archive-entry .archive-post__body p {
+  font-size: 1.2rem;
+}
+
+.archive-entry .archive-post__body img {
+  display: block;
+  margin: 0 auto;
+  max-height: 85vh;
 }
 
 .archive-timeline {

@@ -11,12 +11,19 @@
 // The wheel's state is a single number, `position`, measured in cards:
 // 0 = first (newest) entry facing front, 1.5 = halfway between the 2nd and 3rd. It is
 // allowed to run past either end; wrap() brings it back round.
+//
+// Clicking a card's title or text opens that entry's own page. Turning the
+// wheel takes a deliberate drag, the arrows, or the timeline.
 
 import { animate, spring } from 'animejs';
+import { initArchiveZoom } from './archive-zoom.js';
 
 const prefersReducedMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
 ).matches;
+
+// How far the pointer has to travel before a press counts as a drag.
+const DRAG_THRESHOLD = 6;
 
 const DEG_PER_PIXEL = 0.5; // drag sensitivity - bigger number = lighter drag
 
@@ -50,6 +57,7 @@ function initArchiveWheel() {
   let position = 0;
   let target = 0; // where the wheel is resting or heading
   let activeIndex = -1;
+  let pressed = false; // pointer is down, but might still be a click
   let dragging = false;
   let pointerId = null;
   let startY = 0;
@@ -140,16 +148,18 @@ function initArchiveWheel() {
   function onPointerDown(event) {
     if (event.button !== undefined && event.button !== 0) return;
 
-    // Links, scrollbars and finger-scrolling long entries aren't drags.
-    if (event.target.closest('a, button')) return;
+    dragging = false;
+
+    // Links, scrollbars and finger-scrolling long entries aren't drags. The
+    // title is a link too, but it can still be dragged.
+    if (event.target.closest('a:not([data-entry-link]), button')) return;
     const card = cards[activeIndex];
     if (event.clientX > card.getBoundingClientRect().left + card.clientWidth) return;
     if (event.pointerType === 'touch' && wheel.dataset.scrollable === 'true') return;
 
     activeSpring?.pause();
-    dragging = true;
+    pressed = true;
     pointerId = event.pointerId;
-    wheel.setPointerCapture(pointerId);
 
     startY = event.clientY;
     startPosition = position;
@@ -159,7 +169,21 @@ function initArchiveWheel() {
   }
 
   function onPointerMove(event) {
-    if (!dragging || event.pointerId !== pointerId) return;
+    if (!pressed || event.pointerId !== pointerId) return;
+
+    if (!dragging) {
+      if (event.buttons === 0) {
+        // Released outside the wheel before the drag began.
+        pressed = false;
+        settleTo(target);
+        return;
+      }
+      if (Math.abs(event.clientY - startY) < DRAG_THRESHOLD) return;
+      dragging = true;
+      startY = event.clientY; // start turning from here, without a jump
+      wheel.setPointerCapture(pointerId);
+      window.getSelection()?.removeAllRanges();
+    }
 
     const cardsPerPixel = DEG_PER_PIXEL / cardAngle;
     const currentY = event.clientY;
@@ -176,29 +200,52 @@ function initArchiveWheel() {
   }
 
   function onPointerUp(event) {
-    if (!dragging || event.pointerId !== pointerId) return;
+    if (!pressed || event.pointerId !== pointerId) return;
+    pressed = false;
 
-    dragging = false;
-    wheel.releasePointerCapture(pointerId);
-
-    if (event.type === 'pointercancel') {
-      settleTo(Math.round(position));
+    if (!dragging) {
+      settleTo(target); // carry on if the press caught the wheel mid-turn
       return;
     }
 
-    const moved = Math.abs(position - startPosition) * cardAngle > 2;
-    if (!moved) {
-      step(1);
+    // `dragging` stays set until the next press, so onClick can tell that
+    // the click which follows this release isn't a real one.
+    const flick = event.type === 'pointercancel' ? 0 : velocity * 120;
+    settleTo(Math.round(position + flick));
+  }
+
+  // Puts a card at the front with no animation.
+  function showCard(index) {
+    activeSpring?.pause();
+    position = target = index;
+    render();
+  }
+
+  const openEntry = initArchiveZoom(cards, showCard);
+
+  function onClick(event) {
+    // detail is 0 for the keyboard's Enter, which never follows a drag.
+    if (dragging && event.detail > 0) {
+      event.preventDefault();
+      dragging = false;
       return;
     }
 
-    settleTo(Math.round(position + velocity * 120));
+    const anchor = event.target.closest('a');
+    if (anchor && !anchor.matches('[data-entry-link]')) return;
+    // Leave "open in new tab" clicks on the title to the browser.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!event.target.closest('[data-entry-link], [data-entry-body]')) return;
+
+    event.preventDefault();
+    openEntry(event.target.closest('[data-wheel-card]'));
   }
 
   wheel.addEventListener('pointerdown', onPointerDown);
   wheel.addEventListener('pointermove', onPointerMove);
   wheel.addEventListener('pointerup', onPointerUp);
   wheel.addEventListener('pointercancel', onPointerUp);
+  wheel.addEventListener('click', onClick);
 
   wheel.tabIndex = 0;
   wheel.setAttribute('role', 'group');
@@ -226,7 +273,7 @@ function initArchiveWheel() {
   const linkedIndex = cards.findIndex((card) => card.dataset.entry === slug);
   if (linkedIndex > -1) {
     position = target = linkedIndex;
-    shell.scrollIntoView({ block: 'center' });
+    shell.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 
   render();
