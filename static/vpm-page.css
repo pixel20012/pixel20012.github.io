@@ -1,0 +1,502 @@
+/* The package page at /vpm/ (layouts/_default/vpm.html). Only that page loads
+   this file. Colours and fonts come from style.css. */
+
+.vpm :is(a, button, input, summary):focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+
+.vpm section {
+  scroll-margin-top: 64px;
+}
+
+/* ---------- Checksum seal (layouts/partials/vpm-seal.html) ---------- */
+
+.vpm-seal {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vpm-seal line {
+  stroke: var(--eggshell);
+  stroke-width: 36;
+}
+
+.vpm-seal .vpm-seal__track {
+  opacity: 0.22;
+}
+
+.vpm-seal .vpm-seal__bar--hot {
+  stroke: var(--red-hot);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vpm-seal__bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i) * 18ms);
+  }
+
+  .vpm-hero .vpm-seal__bar {
+    animation: vpm-seal-cut 0.7s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .vpm-package:hover .vpm-seal__bar {
+    stroke-dashoffset: 120;
+  }
+}
+
+@keyframes vpm-seal-cut {
+  from { opacity: 0; transform: scaleY(0); }
+}
+
+/* ---------- Hero ---------- */
+
+.vpm .vpm-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(240px, 27vw, 430px));
+  align-items: center;
+  align-content: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding-top: 128px;
+}
+
+.vpm .vpm-hero .section-label {
+  justify-self: start;
+  width: fit-content;
+  margin-bottom: 22px;
+}
+
+.vpm .vpm-hero h1 {
+  font-size: clamp(3.4rem, 9.4vw, 9rem);
+}
+
+.vpm-hero .vpm-hero__lead {
+  max-width: 620px;
+}
+
+.vpm-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+  margin-top: 34px;
+}
+
+.vpm .vpm-add__button {
+  min-height: 66px;
+  padding: 0 32px;
+  border-color: var(--green);
+  color: #0c0d0c;
+  background: var(--green);
+  font-size: 1.1rem;
+}
+
+.vpm .vpm-add__button:hover {
+  border-color: var(--eggshell);
+  background: var(--eggshell);
+}
+
+.vpm-add__help {
+  padding: 12px 0;
+  font-weight: 900;
+}
+
+.vpm-url {
+  max-width: 660px;
+  margin-top: 34px;
+}
+
+.vpm-url label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--paper);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.vpm-url__row {
+  display: flex;
+  border: 2px solid var(--line);
+  background: #090a09;
+}
+
+.vpm-url__row:focus-within {
+  border-color: var(--green);
+}
+
+.vpm-url input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 0;
+  color: var(--green);
+  background: transparent;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.vpm-url button {
+  min-width: 7.5em;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-left: 2px solid var(--line);
+  color: var(--eggshell);
+  background: var(--panel-2);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.vpm-url button:hover {
+  color: #0c0d0c;
+  background: var(--eggshell);
+}
+
+.vpm-url button.is-copied {
+  color: #0c0d0c;
+  background: var(--green);
+}
+
+/* The outline goes inside, where the neighbouring field can't cover it. */
+.vpm .vpm-url :is(input, button):focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- Packages ---------- */
+
+.vpm-packages {
+  display: grid;
+  gap: 32px;
+  max-width: 1280px;
+  margin-top: 36px;
+}
+
+.vpm .vpm-package {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  padding: 0;
+}
+
+.vpm-package__plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 40px 24px 56px;
+  border-right: 2px solid var(--line);
+  background:
+    linear-gradient(90deg, rgba(140, 255, 155, 0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(rgba(140, 255, 155, 0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+    #0a0b0a;
+}
+
+.vpm-package__plate .vpm-seal {
+  width: min(68%, 280px);
+}
+
+/* A picture fills the plate, whatever the height of the text beside it. */
+.vpm-package__plate--image {
+  min-height: 360px;
+  padding: 0;
+}
+
+.vpm-package__plate--image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vpm .section p.vpm-package__checksum {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.vpm-package__body {
+  min-width: 0;
+  padding: clamp(22px, 3vw, 40px);
+}
+
+.vpm .vpm-package h3 {
+  margin: 0 0 14px;
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.vpm .section p.vpm-package__version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 20px;
+  color: var(--paper);
+  line-height: 1.4;
+}
+
+.vpm-package__version strong {
+  color: var(--green);
+}
+
+.vpm .section p.vpm-package__description {
+  max-width: 62ch;
+}
+
+.vpm-package h4 {
+  margin: 26px 0 0;
+  color: var(--eggshell);
+  font-size: 1rem;
+}
+
+.vpm-needs {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vpm-needs li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  color: #b7b9b1;
+  overflow-wrap: anywhere;
+}
+
+.vpm code {
+  color: var(--paper);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.vpm-package__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.vpm-package__actions small {
+  margin-left: 0.8em;
+  color: #b7b9b1;
+  font-size: 0.86em;
+  letter-spacing: 0;
+}
+
+.vpm-package__actions .button:hover,
+.vpm-steps .button:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.vpm summary {
+  width: fit-content;
+  padding: 11px 0;
+  color: var(--link-color);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.vpm summary:hover {
+  color: var(--link-hover);
+}
+
+.vpm-history {
+  margin-top: 18px;
+}
+
+.vpm-history ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  color: #b7b9b1;
+  list-style: none;
+}
+
+.vpm-history a {
+  display: inline-block;
+  padding: 8px 4px 8px 0;
+}
+
+/* ---------- Install steps ---------- */
+
+.vpm-steps {
+  display: grid;
+  max-width: 900px;
+  margin: 36px 0 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.vpm-steps > li {
+  position: relative;
+  padding: 0 0 44px 84px;
+  counter-increment: step;
+}
+
+.vpm-steps > li:last-child {
+  padding-bottom: 0;
+}
+
+.vpm-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #0c0d0c;
+  background: var(--eggshell);
+  font-family: var(--display-font);
+  font-size: 1.5rem;
+  /* The site heptagon */
+  clip-path: polygon(50% 0, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0 60%, 10% 20%);
+}
+
+/* The line that joins one step to the next */
+.vpm-steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 60px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--line);
+}
+
+.vpm-steps h3 {
+  margin: 0 0 10px;
+  padding-top: 13px;
+  color: var(--eggshell);
+  font-family: var(--display-font);
+  font-size: 1.4rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.vpm-steps .button {
+  margin-top: 20px;
+}
+
+.vpm-fallback {
+  margin-top: 16px;
+}
+
+.vpm-sources {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vpm-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 22px;
+}
+
+.vpm-sources code {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 920px) {
+  .vpm section {
+    scroll-margin-top: 0;
+  }
+
+  .vpm .vpm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 56px;
+  }
+
+  .vpm-hero .vpm-seal {
+    display: none;
+  }
+
+  .vpm .vpm-package {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vpm-package__plate {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .vpm-package__plate--image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .vpm-package__plate:not(.vpm-package__plate--image) {
+    padding: 28px 20px 48px;
+  }
+
+  .vpm-package__plate .vpm-seal {
+    width: min(48%, 220px);
+  }
+}
+
+@media (max-width: 560px) {
+  .vpm .vpm-hero {
+    padding-bottom: 48px;
+  }
+
+  .vpm .vpm-hero h1 {
+    font-size: clamp(2.6rem, 15.5vw, 4.4rem);
+    -webkit-text-stroke-width: 1.5px;
+  }
+
+  .vpm .button {
+    width: 100%;
+    padding: 0 14px;
+    text-align: center;
+  }
+
+  .vpm-url button {
+    min-width: 6.4em;
+    padding: 0 10px;
+  }
+
+  .vpm-url input {
+    padding: 14px 12px;
+  }
+
+  .vpm-steps > li {
+    padding-left: 60px;
+  }
+
+  .vpm-steps > li::before {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+  }
+
+  .vpm-steps > li:not(:last-child)::after {
+    left: 20px;
+    top: 50px;
+  }
+
+  .vpm-steps h3 {
+    padding-top: 9px;
+  }
+}

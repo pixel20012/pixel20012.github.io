@@ -1,0 +1,31 @@
+{{- /* Takes a package's "versions" map from the VPM listing and returns its
+       releases, newest first, by semantic version rules: 1.10.0 beats 1.9.0,
+       and 1.0.0 beats 1.0.0-beta.2. The text order of the file is ignored.
+
+       Each version becomes a text key that sorts correctly: numbers are padded
+       to equal width, and the key is written in hex so that no language's
+       sorting rules (or number guessing) can reorder it. */ -}}
+{{- $releases := slice -}}
+{{- range $version, $release := . -}}
+  {{- $plain := index (split $version "+") 0 -}}
+  {{- $core := index (split $plain "-") 0 -}}
+  {{- $pre := strings.TrimPrefix "-" (strings.TrimPrefix $core $plain) -}}
+  {{- $key := "" -}}
+  {{- range split $core "." -}}
+    {{- $key = printf "%s%s%s." $key (strings.Repeat (math.Max 0 (sub 20 (len .))) "0") . -}}
+  {{- end -}}
+  {{- if $pre -}}
+    {{- range split $pre "." -}}
+      {{- if findRE `^[0-9]+$` . -}}
+        {{- $key = printf "%s 0%s%s" $key (strings.Repeat (math.Max 0 (sub 20 (len .))) "0") . -}}
+      {{- else -}}
+        {{- $key = printf "%s 1%s" $key . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- /* A finished release sorts above all of its own pre-releases. */ -}}
+    {{- $key = printf "%s~" $key -}}
+  {{- end -}}
+  {{- $releases = $releases | append (dict "version" $version "prerelease" (ne $pre "") "key" (printf "v%x" $key) "info" $release) -}}
+{{- end -}}
+{{- return (sort $releases "key" "desc") -}}

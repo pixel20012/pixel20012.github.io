@@ -1,0 +1,85 @@
+{{- /* One package card. Takes: id, releases (newest first, from
+       vpm-versions.html), known (dependency names from content/vpm.md). */ -}}
+{{- $id := .id -}}
+{{- $known := .known -}}
+{{- $releases := .releases -}}
+{{- /* Offer the newest finished release; a pre-release only if that's all there is. */ -}}
+{{- $stable := where $releases "prerelease" false -}}
+{{- $newest := index (default $releases $stable) 0 -}}
+{{- $info := $newest.info -}}
+{{- $name := default $id $info.displayName -}}
+{{- $anchor := anchorize $id -}}
+{{- $checksum := $info.zipSHA256 -}}
+
+{{- $image := "" -}}
+{{- range slice "webp" "png" "jpg" -}}
+  {{- $path := printf "/media/vpm/%s.%s" $id . -}}
+  {{- if and (not $image) (fileExists (printf "static%s" $path)) -}}{{- $image = $path -}}{{- end -}}
+{{- end -}}
+
+{{- $size := "" -}}
+{{- $zip := printf "static/vpm/%s" (path.Base $info.url) -}}
+{{- if fileExists $zip -}}
+  {{- $bytes := (os.Stat $zip).Size -}}
+  {{- if ge $bytes 1000000 -}}
+    {{- $size = printf "%.1f MB" (div (float $bytes) 1000000) -}}
+  {{- else -}}
+    {{- $size = printf "%.0f KB" (math.Ceil (div (float $bytes) 1000)) -}}
+  {{- end -}}
+{{- end -}}
+
+<article class="card vpm-package" aria-labelledby="{{ $anchor }}">
+  <div class="vpm-package__plate{{ if $image }} vpm-package__plate--image{{ end }}">
+    {{- if $image }}
+    <img src="{{ $image }}" alt="{{ $name }}" loading="lazy" width="1600" height="1200">
+    {{- else }}
+    {{ partial "vpm-seal.html" (default (sha256 $info.url) $checksum) }}
+    {{- with $checksum }}
+    <p class="vpm-package__checksum">SHA-256 {{ substr . 0 12 }}</p>
+    {{- end }}
+    {{- end }}
+  </div>
+
+  <div class="vpm-package__body">
+    <h3 id="{{ $anchor }}">{{ $name }}</h3>
+    <p class="vpm-package__version">
+      <strong>v{{ $newest.version }}</strong>
+      {{- if $newest.prerelease }} <span>Pre-release</span>{{ end }}
+      {{- with $info.unity }} <span>Unity {{ . }}</span>{{ end }}
+    </p>
+    {{ with $info.description }}<p class="vpm-package__description">{{ . }}</p>{{ end }}
+
+    {{ with $info.vpmDependencies }}
+    <h4>Needs</h4>
+    <ul class="vpm-needs">
+      {{- range $dep, $range := . }}
+      {{- $match := where $known "id" $dep }}
+      <li>
+        <span>{{ if $match }}{{ (index $match 0).name }}{{ else }}{{ $dep }}{{ end }}</span>
+        <code>{{ $range }}</code>
+      </li>
+      {{- end }}
+    </ul>
+    {{ end }}
+
+    <div class="vpm-package__actions">
+      <a class="button primary" href="{{ $info.url }}" download>Download zip{{ with $size }} <small>{{ . }}</small>{{ end }}<span class="visually-hidden"> of {{ $name }}</span></a>
+      {{- with $info.documentationUrl }}
+      <a class="button primary" href="{{ . }}">Documentation<span class="visually-hidden"> for {{ $name }}</span></a>
+      {{- end }}
+    </div>
+
+    {{ if gt (len $releases) 1 }}
+    <details class="vpm-history">
+      <summary>Other versions</summary>
+      <ul>
+        {{- range $releases }}
+        {{- if ne .version $newest.version }}
+        <li><a href="{{ .info.url }}" download><span class="visually-hidden">{{ $name }} </span>v{{ .version }}</a>{{ if .prerelease }} pre-release{{ end }}</li>
+        {{- end }}
+        {{- end }}
+      </ul>
+    </details>
+    {{ end }}
+  </div>
+</article>

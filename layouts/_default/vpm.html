@@ -1,0 +1,112 @@
+{{ define "main" }}
+{{- /* Everything about the packages is read from the live feed at build time.
+       static/vpm/ is what VCC and ALCOM download: never edit it for this page. */ -}}
+{{- $feed := os.ReadFile "static/vpm/index.json" | transform.Unmarshal -}}
+{{- $known := .Params.dependencies -}}
+
+{{- $packages := slice -}}
+{{- $checksums := "" -}}
+{{- $needed := dict -}}
+{{- range $id, $package := $feed.packages -}}
+  {{- $releases := partial "vpm-versions.html" $package.versions -}}
+  {{- if $releases -}}
+    {{- $packages = $packages | append (dict "id" $id "releases" $releases "known" $known) -}}
+    {{- range $releases -}}
+      {{- $checksums = print $checksums .info.zipSHA256 -}}
+      {{- range $dep, $range := .info.vpmDependencies -}}
+        {{- $needed = merge $needed (dict $dep true) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Other people's listings that these packages lean on, once each. */ -}}
+{{- $sources := slice -}}
+{{- $seen := slice -}}
+{{- range $known -}}
+  {{- if and .listing (index $needed .id) (not (in $seen .listing)) -}}
+    {{- $seen = $seen | append .listing -}}
+    {{- $sources = $sources | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Link format: VRChat's own listing template and ALCOM's deep link code.
+       safeURL because Hugo blocks link types it doesn't know. */ -}}
+{{- $addLink := printf "vcc://vpm/addRepo?url=%s" (urlquery $feed.url) | safeURL -}}
+
+<link rel="stylesheet" href="/vpm-page.css?v=1">
+<script src="/js/vpm-copy.js?v=1" defer></script>
+
+<div class="vpm">
+<section class="page-hero vpm-hero">
+  <div class="vpm-hero__copy">
+    <p class="section-label">VRChat / Creator Tools</p>
+    <h1>Package Feed</h1>
+    <p class="vpm-hero__lead">Avatar gadgets for VRChat. Add the listing once, then install and update them from your package manager.</p>
+
+    <div class="vpm-add">
+      <a class="button primary vpm-add__button" href="{{ $addLink }}">Add to VCC / ALCOM</a>
+      <a class="vpm-add__help" href="#install">Never done this? Start here</a>
+    </div>
+
+    <div class="vpm-url">
+      <label for="vpm-listing-url">Listing URL</label>
+      <div class="vpm-url__row">
+        <input id="vpm-listing-url" type="text" readonly spellcheck="false" value="{{ $feed.url }}" data-copy-source>
+        <button type="button" data-copy-button hidden>Copy</button>
+      </div>
+      <p class="visually-hidden" role="status" data-copy-status></p>
+    </div>
+  </div>
+  {{ partial "vpm-seal.html" (sha256 $checksums) }}
+</section>
+
+<section class="section" id="packages">
+  <p class="section-label">Contents / {{ len $packages }} {{ cond (eq (len $packages) 1) "Package" "Packages" }}</p>
+  <h2>In the feed</h2>
+  <div class="vpm-packages">
+    {{- range $packages }}
+    {{ partial "vpm-package.html" . }}
+    {{- end }}
+  </div>
+</section>
+
+<section class="section" id="install">
+  <p class="section-label">Manual / First-time setup</p>
+  <h2>How to install</h2>
+  <ol class="vpm-steps">
+    <li>
+      <h3>Get a package manager</h3>
+      <p>You need one of these on your computer: VRChat's <a href="https://vcc.docs.vrchat.com/">Creator Companion (VCC)</a>, or <a href="https://vrc-get.anatawa12.com/alcom/">ALCOM</a>, a community-made alternative. They do the same job.</p>
+    </li>
+    <li>
+      <h3>Add this listing</h3>
+      <p>Press the button and let your browser open the app. It shows what the listing contains and asks you to confirm.</p>
+      <a class="button primary" href="{{ $addLink }}">Add to VCC / ALCOM</a>
+      <details class="vpm-fallback">
+        <summary>The button did nothing</summary>
+        <p>Copy the listing URL from the top of this page. In VCC, open Settings, then Packages, press Add Repository, paste the URL and press Add. ALCOM has the same option on its package listings page.</p>
+      </details>
+    </li>
+    {{- with $sources }}
+    <li>
+      <h3>Add the listings they rely on</h3>
+      <p>Some packages build on other people's tools, shown under "Needs" on each card. If you don't have these listings yet, add them the same way.</p>
+      <ul class="vpm-sources">
+        {{- range . }}
+        <li>
+          <a class="button primary" href="{{ printf "vcc://vpm/addRepo?url=%s" (urlquery .listing) | safeURL }}">Add {{ .source }}</a>
+          <code>{{ .listing }}</code>
+        </li>
+        {{- end }}
+      </ul>
+    </li>
+    {{- end }}
+    <li>
+      <h3>Install into your project</h3>
+      <p>Back up your avatar project, then open it in VCC or ALCOM. Find the package in the list and press the plus button beside it. What it needs is installed along with it.</p>
+    </li>
+  </ol>
+</section>
+</div>
+{{ end }}
