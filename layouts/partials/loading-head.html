@@ -2,9 +2,10 @@
        (the archive): the script then holds the first paint until the page is
        ready, because browsers skip the zoom otherwise. */ -}}
 <meta name="color-scheme" content="dark">
-<link rel="preload" href="/fonts/Concrete/Concrete.ttf" as="font" type="font/ttf" crossorigin>
+<meta name="theme-color" content="#0c0d0c">
+<link rel="preload" href="/fonts/Concrete/Concrete.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/loading.css?v=1">
-<script type="module" src="/js/page-loader.js?v=2"{{ if eq . true }} blocking="render"{{ end }}></script>
+<script type="module" src="/js/page-loader.js?v=3"{{ if eq . true }} blocking="render"{{ end }}></script>
 <script type="speculationrules">
 {"prefetch":[{"where":{"href_matches":["/","/*/"]},"eagerness":"moderate"}]}
 </script>

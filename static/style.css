@@ -1,6 +1,7 @@
 @font-face {
   font-family: 'ConcreteRegular';
-  src: url('fonts/Concrete/Concrete.ttf') format('truetype');
+  src: url('fonts/Concrete/Concrete.woff2') format('woff2'),
+    url('fonts/Concrete/Concrete.ttf') format('truetype');
   font-weight: bold;
   font-style: normal;
   font-display: swap;
@@ -8,7 +9,8 @@
 
 @font-face {
   font-family: 'Atkinson-Regular';
-  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Regular.ttf') format('truetype');
+  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Regular.woff2') format('woff2'),
+    url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Regular.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -16,7 +18,8 @@
 
 @font-face {
   font-family: 'Atkinson-Italic';
-  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Italic.ttf') format('truetype');
+  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Italic.woff2') format('woff2'),
+    url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Italic.ttf') format('truetype');
   font-weight: normal;
   font-style: italic;
   font-display: swap;
@@ -24,7 +27,8 @@
 
 @font-face {
   font-family: 'Atkinson-Bold';
-  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Bold.ttf') format('truetype');
+  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Bold.woff2') format('woff2'),
+    url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-Bold.ttf') format('truetype');
   font-weight: bold;
   font-style: normal;
   font-display: swap;
@@ -32,7 +36,8 @@
 
 @font-face {
   font-family: 'Atkinson-BoldItalic';
-  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-BoldItalic.ttf') format('truetype');
+  src: url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-BoldItalic.woff2') format('woff2'),
+    url('fonts/AtkinsonHyperlegible/AtkinsonHyperlegible-BoldItalic.ttf') format('truetype');
   font-weight: bold;
   font-style: italic;
   font-display: swap;
@@ -64,6 +69,8 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%; /* phones: don't enlarge some text when turned sideways */
 }
 
 body {
@@ -140,6 +147,24 @@ nav {
   gap: clamp(12px, 3vw, 32px);
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+/* The menu is a popover so phones can open it from the Menu button without any
+   script. On wide screens it is always shown, as a plain row of links. */
+.site-header nav {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+  background: none;
+}
+
+.menu-button {
+  display: none;
 }
 
 nav a {
@@ -438,7 +463,7 @@ a:active {
   margin: 0 0 22px;
   color: transparent;
   font-family: var(--display-font);
-  font-size: clamp(4rem, 12vw, 10rem);
+  font-size: clamp(2.4rem, 12vw, 10rem);
   line-height: 0.86;
   font-weight: bold;
   text-transform: uppercase;
@@ -566,6 +591,7 @@ a:active {
   width: min(100%, 920px);
   height: 210px;
   perspective: 900px;
+  touch-action: pan-y;
 }
 
 .webring-item {
@@ -588,7 +614,7 @@ a:active {
   text-decoration: none;
   transform:
     translate(-50%, -50%)
-    translateX(calc(var(--spot) * 152px))
+    translateX(calc(var(--spot) * var(--spread, 152px)))
     translateZ(calc((2 - var(--depth)) * 22px))
     rotateY(calc(var(--spot) * -18deg))
     scale(calc(1 - (var(--depth) * 0.11)));
@@ -755,7 +781,7 @@ a:active {
   margin: 0 0 22px;
   color: transparent;
   font-family: var(--display-font);
-  font-size: clamp(4rem, 12vw, 10rem);
+  font-size: clamp(2.4rem, 12vw, 10rem);
   line-height: 0.86;
   font-weight: bold;
   text-transform: uppercase;
@@ -978,9 +1004,29 @@ a:active {
 
 @media (max-width: 920px) {
   .site-header {
-    position: static;
-    align-items: flex-start;
-    flex-direction: column;
+    position: sticky;
+    padding-block: 6px;
+    backdrop-filter: none;
+  }
+
+  .site-header .mark,
+  .site-header nav a,
+  .site-footer nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .site-header nav {
+    flex-wrap: nowrap;
+    gap: clamp(12px, 2.4vw, 32px);
+  }
+
+  .site-background {
+    overflow: hidden;
+    contain: strict;
   }
 
   .archive-rail {
@@ -992,9 +1038,16 @@ a:active {
   }
 
   .hero,
-  .section-grid,
+  .section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+
+  .section-grid a {
+    overflow-wrap: anywhere;
   }
 
   .hero {
@@ -1007,23 +1060,139 @@ a:active {
     padding-top: 70px;
   }
 
+  .page-hero .section-label {
+    justify-self: start;
+    margin-bottom: 18px;
+    color: var(--green);
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+
   .hero-logo-slot {
-    min-height: 430px;
+    min-height: 0;
+    gap: 18px;
   }
 
-  .hero-logo-slot::before {
-    width: min(82vw, 420px);
+  .hero-logo-slot span {
+    position: static;
+    font-size: 0.75rem;
   }
 
-  .webring-stage {
-    height: 330px;
+  .link-card a {
+    align-items: center;
+    min-height: 44px;
+    margin-top: 8px;
   }
 
-  .webring-item {
-    transform:
-      translate(-50%, -50%)
-      translateY(calc(var(--spot) * 62px))
-      scale(calc(1 - (var(--depth) * 0.08)));
+  .hero-logo-slot a {
+    margin: 0;
+  }
+
+  button.button {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  .webring-controls button {
+    font-family: inherit;
+  }
+
+  .section.license-section p:not(.section-label) {
+    margin-top: 0.83em;
+  }
+
+  .license-section li {
+    margin-bottom: 0.4em;
+    line-height: 1.6;
+  }
+
+  .license-section :is(ul, ol) {
+    padding-left: 1.3em;
+  }
+}
+
+@media (min-width: 921px) {
+  .phone-only {
+    display: none !important;
+  }
+}
+
+/* One slim row on phones: the mark, and a button that opens the menu under it.
+   Browsers too old for popovers keep the links in view, wrapped. */
+@media (max-width: 760px) {
+  .site-header {
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
+  .site-header nav {
+    flex-wrap: wrap;
+  }
+
+  @supports selector(:popover-open) {
+    .site-header {
+      flex-wrap: nowrap;
+    }
+
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(140, 255, 155, 0.5);
+      color: var(--green);
+      background: #0d0e0d;
+      box-shadow: 4px 4px 0 #000;
+      font: 900 0.85rem 'Courier New', Courier, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Three bars */
+    .menu-button::before {
+      content: "";
+      width: 16px;
+      height: 12px;
+      background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 5px);
+    }
+
+    .site-header nav:not(:popover-open) {
+      display: none;
+    }
+
+    .site-header nav:popover-open {
+      position: fixed;
+      inset: 58px 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      width: auto;
+      max-height: calc(100dvh - 58px);
+      overflow-y: auto;
+      border-bottom: 2px solid var(--green);
+      background: var(--line);
+      box-shadow: 0 24px 60px #000;
+    }
+
+    .site-header nav a {
+      justify-content: flex-start;
+      min-height: 60px;
+      padding: 0 16px;
+      background: #0d0e0d;
+      font-size: 0.95rem;
+    }
+
+    /* An odd link out fills its row. */
+    .site-header nav a:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .site-header nav a[aria-current="page"] {
+      color: var(--eggshell);
+      box-shadow: inset 5px 0 0 var(--red);
+    }
   }
 }
 
@@ -1042,13 +1211,108 @@ a:active {
     flex-direction: column;
   }
 
-  .links,
   .button {
     width: 95%;
   }
 
+  .links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .links .section-label {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 0;
+  }
+
+  .links .button {
+    width: auto;
+    min-height: 52px;
+  }
+
   .signal {
     -webkit-text-stroke-width: 1px;
+  }
+
+  .hero {
+    gap: 36px;
+    padding-block: 36px 44px;
+  }
+
+  .terminal-line {
+    letter-spacing: 0;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-logo-slot img {
+    width: min(62vw, 260px);
+  }
+
+  .page-hero {
+    padding-block: 36px 40px;
+  }
+
+  .page-hero h1 {
+    -webkit-text-stroke-width: 1.5px;
+  }
+
+  .section {
+    padding-block: 56px;
+  }
+
+  .section::before {
+    font-size: 0.72rem;
+  }
+
+  .license-section-inner {
+    padding-inline: 0;
+  }
+
+  .license-section h2 {
+    font-size: 1.75rem;
+  }
+
+  .webring-stage {
+    --spread: 100px;
+  }
+
+  .webring-copy h3 {
+    color: var(--eggshell);
+    -webkit-text-stroke: 0;
+  }
+
+  .webring-item span {
+    font-size: 0.75rem;
+  }
+
+  .webring-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    padding-right: 5px;
+  }
+
+  .webring-controls button {
+    padding: 0 8px;
+  }
+
+  .webring-controls [data-ring-random] {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .slideshow-frame {
+    aspect-ratio: auto;
+    container-type: inline-size;
+  }
+
+  /* 16:9 for the slide itself, plus Google's own toolbar under it. */
+  .slideshow-frame iframe {
+    height: calc(56.25cqw + 36px);
   }
 
   .price-row {
@@ -1058,6 +1322,54 @@ a:active {
 
   .price-row strong {
     text-align: left;
+  }
+}
+
+@media (max-width: 480px) {
+  .licence-tiles {
+    grid-template-columns: minmax(0, 340px);
+  }
+
+  .licence-tile {
+    padding: 18px;
+  }
+
+  .licence-tile__kicker {
+    font-size: 0.82rem;
+  }
+
+  .licence-tile__title {
+    font-size: 1.5rem;
+  }
+}
+
+/* Leave some page around the guestbook to scroll by, and fit both embeds on a
+   phone held sideways. */
+@media (max-width: 560px), (max-height: 500px) and (pointer: coarse) {
+  .embed-shell {
+    height: 70vh;
+    height: 70svh;
+    min-height: 0;
+  }
+
+  .guestbook-frame {
+    min-height: 0;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 920px) {
+  .site-header {
+    position: static;
+  }
+
+  .site-header nav:popover-open {
+    position: absolute;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .slideshow-frame {
+    max-width: calc(80svh * 16 / 9);
+    margin-inline: auto;
   }
 }
 
@@ -1094,6 +1406,10 @@ a:active {
   gap: 18px clamp(28px, 4vw, 64px);
   max-width: 1280px;
   margin: 0 auto;
+}
+
+.archive-wheel-hint {
+  display: none;
 }
 
 .wheel-edge-button--prev {
@@ -1230,10 +1546,39 @@ a:active {
   object-fit: contain;
 }
 
+@media (max-width: 920px) {
+  .archive-post__body pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .archive-post__body :is(iframe, video) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .archive-post__body iframe {
+    aspect-ratio: 16 / 9;
+  }
+
+  .archive-entry .archive-post__body table {
+    display: block;
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+}
+
 /* An entry's own page (layouts/archive/single.html) */
 .archive-entry-section {
   min-height: 100vh;
   padding-top: 112px;
+}
+
+@media (max-width: 920px) {
+  .archive-entry-section {
+    min-height: 100svh;
+    padding-top: 52px;
+  }
 }
 
 /* Lines the back button up with the entry below it. */
@@ -1385,8 +1730,11 @@ a:active {
 
 @media (max-width: 760px) {
   .archive-wheel-shell {
+    --card-height: clamp(300px, 50vh, 440px);
+    --card-height: clamp(300px, 50svh, 440px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
+      "hint"
       "prev"
       "wheel"
       "next"
@@ -1397,5 +1745,88 @@ a:active {
     height: auto;
     max-height: 320px;
     margin-top: 14px;
+  }
+}
+
+/* Touch screens: every card turns with the same up or down drag, so none of
+   them scroll. A long entry fades out at the bottom, and a tap anywhere on the
+   card opens it in full. */
+@media (hover: none) and (pointer: coarse) {
+  .archive-wheel[data-scrollable],
+  .archive-wheel[data-scrollable] .archive-post {
+    touch-action: pinch-zoom;
+  }
+
+  .archive-wheel .archive-post {
+    padding: 16px;
+    border: 2px solid var(--line);
+    background: #0d0e0d;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .archive-wheel .archive-post[data-clipped="true"]::after {
+    content: "Tap to read";
+    position: absolute;
+    inset: auto 0 0;
+    padding: 72px 0 14px;
+    background: linear-gradient(transparent, #0d0e0d 60%);
+    color: var(--green);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  .section p.archive-wheel-hint {
+    display: block;
+    grid-area: hint;
+    color: var(--green);
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .wheel-edge-button {
+    width: 76px;
+    height: 48px;
+  }
+
+  .archive-timeline__entry {
+    min-height: 48px;
+  }
+
+  .archive-timeline__entry time {
+    font-size: 0.85rem;
+  }
+}
+
+/* A phone held sideways: the arrows move beside the card, so everything fits. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .archive-wheel-shell {
+    --card-height: calc(100vh - 40px);
+    --card-height: calc(100svh - 40px);
+    grid-template-columns: minmax(0, 1fr) 76px minmax(150px, 220px);
+    grid-template-areas:
+      "hint  hint hint"
+      "wheel prev timeline"
+      "wheel next timeline";
+    gap: 18px;
+  }
+
+  .wheel-edge-button--prev {
+    align-self: end;
+  }
+
+  .archive-timeline {
+    height: var(--card-height);
+    max-height: none;
+    margin-top: 0;
   }
 }

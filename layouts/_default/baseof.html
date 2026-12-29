@@ -4,14 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ .Site.Title }}</title>
-    <link rel="stylesheet" href="/style.css?v=16">
+    <link rel="stylesheet" href="/style.css?v=17">
     {{ partial "loading-head.html" false }}
     <link rel="icon" href="{{ if .Params.favicon }}{{ .Params.favicon }}{{ else }}/media/pixel20012/brand-media/thething_singular-64sq.png{{ end }}">
-    <script src="/webring.js" defer></script>
+    {{ if .IsHome }}<script src="/webring.js?v=2" defer></script>{{ end }}
     {{ if and .IsPage (eq .Section "opl") }}
-    <!-- jsPDF for assembled build downloads -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="/js/download.js?v=2" defer></script>
+    <script src="/js/download.js?v=3" defer></script>
     {{ end }}
 </head>
 <body data-page="{{ .Params.data_page | default "home" }}">

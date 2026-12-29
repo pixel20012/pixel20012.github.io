@@ -10,9 +10,29 @@ async function withBusy(button, download, ...details) {
         // Let the busy look appear before building the PDF ties up the page
         await new Promise(resolve => setTimeout(resolve, 50));
         await download(...details);
+    } catch (error) {
+        console.error(error);
+        alert('The download did not work. Check your connection and try again.');
     } finally {
         button.removeAttribute('aria-busy');
     }
+}
+
+// The PDF library is large, so it is only fetched for the first PDF
+let jsPDFLoading = null;
+function loadJsPDF() {
+    jsPDFLoading ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        script.onload = resolve;
+        script.onerror = () => {
+            jsPDFLoading = null; // so the next press tries again
+            script.remove();
+            reject(new Error('Failed to load jsPDF'));
+        };
+        document.head.append(script);
+    });
+    return jsPDFLoading;
 }
 
 // Fetch helper
@@ -34,7 +54,10 @@ async function downloadOPLMarkdown(version, isNAI = false) {
         ? `v${version}-nai.pdf`
         : `v${version}.pdf`;
 
-    const text = await fetchText(`/downloads/opl/${mdFilename}`);
+    const [text] = await Promise.all([
+        fetchText(`/downloads/opl/${mdFilename}`),
+        loadJsPDF()
+    ]);
 
     generatePDF(text, pdfFilename, version, isNAI);
 }
@@ -190,5 +213,6 @@ function triggerDownload(content, filename, type) {
     a.click();
     document.body.removeChild(a);
 
-    URL.revokeObjectURL(url);
+    // iPhones need the file to stay around for a moment
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

@@ -40,7 +40,7 @@
     </div>
 
     <div class="hero-logo-slot">
-        <img src="/media/pixel20012/brand-media/june_pride_heptagon.png" alt="Pixel20012 logo">
+        {{ partial "image.html" (dict "src" "/media/pixel20012/brand-media/june_pride_heptagon.png" "alt" "Pixel20012 logo" "widths" (slice 320 640 1040) "sizes" "(max-width: 560px) 62vw, min(42vw, 520px)") }}
         <span>Vector seal loaded</span>
     </div>
 </section>

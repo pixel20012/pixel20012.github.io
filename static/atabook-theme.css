@@ -100,3 +100,24 @@ button,
 .darkinvert {
   filter: invert(1);
 }
+
+/* Phones: controls big enough to tap, and text big enough that iPhones don't
+   zoom in on it. "subject" is Atabook's hidden spam trap, so it is left alone. */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([name="subject"]),
+  textarea,
+  select {
+    min-height: 44px;
+    font-size: 16px !important;
+  }
+
+  #sendbtn {
+    min-height: 44px;
+    padding: 0 20px;
+  }
+
+  .ubb button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

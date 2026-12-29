@@ -24,17 +24,35 @@ function hide() {
 }
 
 if (loader && progress) {
-  window.addEventListener('beforeunload', () => {
+  const show = () => {
     hide();
     progress.hidden = false;
     timers = [
       setTimeout(() => { loader.hidden = false; }, ICON_AFTER),
       setTimeout(hide, GIVE_UP_AFTER),
     ];
-  });
+  };
+  window.addEventListener('beforeunload', show);
+
+  // iPhones don't announce "beforeunload", so links there are watched directly.
+  if (!('onbeforeunload' in window) || /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) {
+    window.addEventListener('page-leaving', show);
+    window.addEventListener('click', (event) => {
+      const link = event.target.closest?.('a[href]');
+      if (!link || event.defaultPrevented || link.target === '_blank' || link.download) return;
+      if (link.origin !== window.location.origin || link.pathname === window.location.pathname) return;
+      show();
+    });
+  }
   // Coming back with the Back button can restore this page as it was left.
   window.addEventListener('pageshow', hide);
 }
+
+// The phone menu must not still be open when Back returns to this page.
+window.addEventListener('pagehide', () => {
+  const menu = document.getElementById('site-menu');
+  if (menu?.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+});
 
 // ---- Fetching the next page early. Chrome and Edge do this from the
 // speculation rules in partials/loading-head.html; this covers the others.

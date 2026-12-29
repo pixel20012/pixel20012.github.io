@@ -12,3 +12,9 @@ disableKinds = ["taxonomy", "terms", "RSS"]
     description= "Pixel20012 Personal Website" 
 [markup.goldmark.renderer]
     unsafe = true
+
+# Lets Hugo read the pictures in static/media so it can make small copies for
+# phones (layouts/partials/image.html). The originals stay as they are.
+[[module.mounts]]
+  source = "static/media"
+  target = "assets/media"

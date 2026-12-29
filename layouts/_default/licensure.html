@@ -28,7 +28,7 @@
     <p class="section-label">OPL v{{ $latestOPL.Params.version }}</p>
     <div class="section-grid">
         <div>
-            <h2>The Open Pixel License! <img class="license-badge" src="/media/OPL-media/OPL_v1.2_null.png" alt="OPL Logo" width="155" height="155">
+            <h2>The Open Pixel License! {{ partial "image.html" (dict "src" "/media/OPL-media/OPL_v1.2_null.png" "alt" "OPL Logo" "class" "license-badge" "widths" (slice 155 310 465) "sizes" "155px" "lazy" true) }}
             </h2>
         </div>
         <div>

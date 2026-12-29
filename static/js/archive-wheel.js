@@ -14,18 +14,30 @@
 //
 // Clicking a card's title or text opens that entry's own page. Turning the
 // wheel takes a deliberate drag, the arrows, or the timeline.
+//
+// On phones and tablets every card turns with the same finger drag. Long ones
+// don't scroll there: they fade out, and a tap anywhere on the card opens them.
 
 import { animate, spring } from 'animejs';
-import { initArchiveZoom } from './archive-zoom.js';
+import { initArchiveZoom } from './archive-zoom.js?v=2';
 
 const prefersReducedMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
 ).matches;
 
 // How far the pointer has to travel before a press counts as a drag.
+// Fingers wobble more than a mouse does.
 const DRAG_THRESHOLD = 6;
+const TOUCH_DRAG_THRESHOLD = 12;
 
 const DEG_PER_PIXEL = 0.5; // drag sensitivity - bigger number = lighter drag
+const TOUCH_PIXELS_PER_CARD = 170; // the same thing for a finger on a phone
+
+// Holding a finger still this long before letting go means "no flick".
+const FLICK_TIMEOUT = 80; // ms
+
+// Phones and tablets. style.css uses the same test.
+const touchScreen = window.matchMedia('(hover: none) and (pointer: coarse)');
 
 // Smallest angle between neighbouring cards. At 90deg the neighbours are
 // edge-on, so only the front card shows at rest however many entries exist.
@@ -60,6 +72,7 @@ function initArchiveWheel() {
   let pressed = false; // pointer is down, but might still be a click
   let dragging = false;
   let pointerId = null;
+  let pressType = ''; // 'mouse', 'touch' or 'pen'
   let startY = 0;
   let startPosition = 0;
   let lastY = 0;
@@ -114,6 +127,10 @@ function initArchiveWheel() {
   function updateScrollable() {
     const card = cards[activeIndex];
     wheel.dataset.scrollable = String(card.scrollHeight > card.clientHeight + 1);
+    cards.forEach((each) => {
+      const body = each.querySelector('[data-entry-body]');
+      each.dataset.clipped = String(body.offsetTop + body.offsetHeight > each.clientHeight);
+    });
   }
 
   function settleTo(newTarget) {
@@ -147,15 +164,21 @@ function initArchiveWheel() {
 
   function onPointerDown(event) {
     if (event.button !== undefined && event.button !== 0) return;
+    if (!event.isPrimary) return; // a second finger
 
     dragging = false;
+    pressType = event.pointerType;
 
     // Links, scrollbars and finger-scrolling long entries aren't drags. The
     // title is a link too, but it can still be dragged.
-    if (event.target.closest('a:not([data-entry-link]), button')) return;
-    const card = cards[activeIndex];
-    if (event.clientX > card.getBoundingClientRect().left + card.clientWidth) return;
-    if (event.pointerType === 'touch' && wheel.dataset.scrollable === 'true') return;
+    // On a touch screen there's nothing to scroll or select, so all of the card
+    // can be dragged.
+    if (!touchScreen.matches) {
+      if (event.target.closest('a:not([data-entry-link]), button')) return;
+      const card = cards[activeIndex];
+      if (event.clientX > card.getBoundingClientRect().left + card.clientWidth) return;
+      if (event.pointerType === 'touch' && wheel.dataset.scrollable === 'true') return;
+    }
 
     activeSpring?.pause();
     pressed = true;
@@ -178,14 +201,23 @@ function initArchiveWheel() {
         settleTo(target);
         return;
       }
-      if (Math.abs(event.clientY - startY) < DRAG_THRESHOLD) return;
+      const threshold = pressType === 'touch' ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD;
+      if (Math.abs(event.clientY - startY) < threshold) return;
       dragging = true;
       startY = event.clientY; // start turning from here, without a jump
       wheel.setPointerCapture(pointerId);
       window.getSelection()?.removeAllRanges();
+      if (pressType === 'touch') {
+        // The wobble before the drag isn't part of a flick.
+        lastY = startY;
+        lastTime = performance.now();
+        return;
+      }
     }
 
-    const cardsPerPixel = DEG_PER_PIXEL / cardAngle;
+    const cardsPerPixel = touchScreen.matches
+      ? 1 / TOUCH_PIXELS_PER_CARD
+      : DEG_PER_PIXEL / cardAngle;
     const currentY = event.clientY;
     position = startPosition - (currentY - startY) * cardsPerPixel;
     render();
@@ -210,7 +242,8 @@ function initArchiveWheel() {
 
     // `dragging` stays set until the next press, so onClick can tell that
     // the click which follows this release isn't a real one.
-    const flick = event.type === 'pointercancel' ? 0 : velocity * 120;
+    const heldStill = pressType === 'touch' && performance.now() - lastTime > FLICK_TIMEOUT;
+    const flick = event.type === 'pointercancel' || heldStill ? 0 : velocity * 120;
     settleTo(Math.round(position + flick));
   }
 
@@ -235,10 +268,12 @@ function initArchiveWheel() {
     if (anchor && !anchor.matches('[data-entry-link]')) return;
     // Leave "open in new tab" clicks on the title to the browser.
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (!event.target.closest('[data-entry-link], [data-entry-body]')) return;
+    const card = event.target.closest('[data-wheel-card]');
+    if (!card) return;
+    if (!touchScreen.matches && !event.target.closest('[data-entry-link], [data-entry-body]')) return;
 
     event.preventDefault();
-    openEntry(event.target.closest('[data-wheel-card]'));
+    openEntry(card);
   }
 
   wheel.addEventListener('pointerdown', onPointerDown);
@@ -266,7 +301,10 @@ function initArchiveWheel() {
     tick.addEventListener('click', () => goToIndex(index));
   });
 
-  new ResizeObserver(updateScrollable).observe(wheel);
+  // Entries also change height when their pictures or the fonts arrive.
+  const sizes = new ResizeObserver(updateScrollable);
+  sizes.observe(wheel);
+  cards.forEach((card) => sizes.observe(card.querySelector('[data-entry-body]')));
 
   // /archive/#2026-05-23-first-post opens on that entry.
   const slug = decodeURIComponent(window.location.hash.slice(1));

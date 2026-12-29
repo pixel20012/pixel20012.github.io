@@ -8,6 +8,9 @@ let ringSourceBase = new URL(ringSource, window.location.href);
 let items = [];
 let selectedIndex = 0;
 let timer = null;
+// Turns by itself until a finger takes over; a card must not move away mid-tap.
+let autoTurn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SWIPE_DISTANCE = 36; // px
 
 const fallbackSites = [
   {
@@ -174,6 +177,7 @@ function selectItem(index) {
 
 function restartTimer() {
   window.clearInterval(timer);
+  if (!autoTurn) return;
   timer = window.setInterval(() => selectItem(selectedIndex + 1), 3600);
 }
 
@@ -205,11 +209,46 @@ function bindControls() {
       }
     });
 
-    item.addEventListener("focus", () => userSelect(index));
+    // Keyboard only. A press also focuses the link, and selecting it then would
+    // make the click that follows open the site instead of turning the ring.
+    item.addEventListener("focus", () => {
+      if (item.matches(":focus-visible")) userSelect(index);
+    });
   });
 
   ring.addEventListener("pointerenter", () => window.clearInterval(timer));
   ring.addEventListener("pointerleave", restartTimer);
+}
+
+// Sideways swipes turn the ring. Up and down still scrolls the page
+// (touch-action on .webring-stage in style.css).
+function bindSwipe() {
+  let startX = null;
+  let swiped = false;
+
+  ring.addEventListener("pointerdown", (event) => {
+    swiped = false;
+    startX = event.pointerType === "touch" && event.isPrimary ? event.clientX : null;
+    if (startX !== null) {
+      autoTurn = false;
+      window.clearInterval(timer);
+    }
+  });
+  ring.addEventListener("pointerup", (event) => {
+    if (startX === null || !event.isPrimary) return;
+    const distance = event.clientX - startX;
+    startX = null;
+    if (Math.abs(distance) < SWIPE_DISTANCE) return;
+    swiped = true;
+    userSelect(selectedIndex + (distance < 0 ? 1 : -1));
+  });
+  ring.addEventListener("pointercancel", () => { startX = null; });
+  ring.addEventListener("click", (event) => {
+    if (!swiped) return;
+    swiped = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 }
 
 function mountRing(sites) {
@@ -222,6 +261,7 @@ function mountRing(sites) {
       site.url.toLowerCase().includes(currentSiteId);
   }));
   bindControls();
+  bindSwipe();
   renderRing();
   restartTimer();
 }
