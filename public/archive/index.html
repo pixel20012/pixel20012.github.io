@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
@@ -7,7 +6,17 @@
     <title>Pixel20012 Archive</title>
     <link rel="stylesheet" href="../style.css?v=13">
     <link rel="icon" href="../media/pixel20012/brand-media/thething_singular-64sq.png">
-    <script src="../layout.js?v=3" defer></script>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "animejs": "https://cdn.jsdelivr.net/npm/animejs@4.4.1/dist/modules/index.js",
+        "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js"
+      }
+    }
+    </script>
+    <script type="module" src="../js/archive-wheel.js?v=2" defer></script>
+    <script type="module" src="../js/archive-background.js?v=2" defer></script>
   </head>
   <body data-page="archive" data-rail-context="BURIED NODE" data-rail-detail="LOW LIGHT">
     <div class="site-background" aria-hidden="true">
@@ -25,10 +34,10 @@
         <a href="/licensure/" >Licensure</a>
     </nav>
 </header>
-      <aside class="archive-rail" aria-label="Archive status">
+    <aside class="archive-rail" aria-label="Archive status">
     <span>PX-20012</span>
     <span data-rail-context>PUBLIC NODE</span>
-    <span data-rail-detail>REV 06.13.26</span>
+    <span data-rail-detail>REV 06.20.26</span>
 </aside>
 
 
@@ -42,20 +51,51 @@
       </section>
 
       <section class="section final-section">
-        <div class="archive-list">
-          <article class="archive-post">
-            <span>FILE 0001 / STATUS: UNSEALED</span>
-            <h2>First post! 5/23/26</h2>
-            <p>
-              I honestly don't know what to put here... Thinking 'bout making repo of this into a github so I can better manage it and get used to using github again.  
-            </p>
-           
-          </article>
 
+        <div id="archive-bg-stage" class="archive-bg-stage" aria-hidden="true"></div>
 
+        <div class="archive-wheel-shell" data-archive-wheel-shell>
 
+          <button type="button" class="wheel-edge-button" data-wheel-prev aria-label="Previous entry">
+            <span aria-hidden="true">▲</span>
+          </button>
 
+          <div class="archive-wheel-row">
+            <div class="archive-wheel" data-archive-wheel>
+              <div class="archive-wheel__track" data-wheel-track>
+                <article class="archive-post" data-wheel-card>
+                  <span>FILE 0001 / STATUS: UNSEALED</span>
+                  <h2>First post! 5/23/26</h2>
+                  <p>
+                    I honestly don't know what to put here... Thinking 'bout making repo of this into a github so I can better manage it and get used to using github again.
+                  </p>
+                </article>
+
+                
+                <article class="archive-post" data-wheel-card>
+                  <span>FILE 0002 / STATUS: PLACEHOLDER</span>
+                  <h2>Second entry (delete me)</h2>
+                  <p>Temporary card so you can feel the drag-and-snap behavior.</p>
+                </article>
+
+                <article class="archive-post" data-wheel-card>
+                  <span>FILE 0003 / STATUS: PLACEHOLDER</span>
+                  <h2>Third entry (delete me)</h2>
+                  <p>Another placeholder, same reason.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="archive-wheel__timeline" data-wheel-timeline></div>
+          </div>
+
+          <button type="button" class="wheel-edge-button" data-wheel-next aria-label="Next entry">
+            <span aria-hidden="true">▼</span>
+          </button>
+
+          <span class="visually-hidden" data-wheel-counter aria-live="polite"></span>
         </div>
+
       </section>
     </main>
     <footer class="site-footer">

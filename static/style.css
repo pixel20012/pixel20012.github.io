@@ -998,3 +998,279 @@ a:active {
     text-align: left;
   }
 }
+
+.three-test-stage {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+.three-test-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.archive-bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.archive-wheel-shell {
+  --card-height: clamp(400px, 58vh, 600px);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  grid-template-areas:
+    "prev  ."
+    "wheel timeline"
+    "next  .";
+  justify-items: center;
+  gap: 18px clamp(28px, 4vw, 64px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.wheel-edge-button--prev {
+  grid-area: prev;
+}
+
+.wheel-edge-button--next {
+  grid-area: next;
+}
+
+.wheel-edge-button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 40px;
+  border: 2px solid var(--eggshell);
+  color: var(--eggshell);
+  background: #0d0e0d;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #080808;
+  font-size: 1.1rem;
+}
+
+.wheel-edge-button:hover {
+  border-color: var(--red-hot);
+  color: var(--red-hot);
+}
+
+/* Each card's --angle is set by archive-wheel.js. Cards are never closer than
+   90deg apart, so a radius of at least half the card height keeps them from
+   cutting into each other. */
+.archive-wheel {
+  --radius: calc(var(--card-height) * 0.6);
+  grid-area: wheel;
+  position: relative;
+  width: 100%;
+  height: var(--card-height);
+  perspective: 1400px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.archive-wheel:active {
+  cursor: grabbing;
+}
+
+.archive-wheel__track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--radius)));
+}
+
+.archive-wheel .archive-post {
+  position: absolute;
+  inset: 0;
+  padding-right: 12px;
+  backface-visibility: hidden;
+  transform: rotateX(var(--angle, 0deg)) translateZ(var(--radius));
+  opacity: calc(0.4 + 0.6 * var(--frontness, 1));
+  overflow: auto;
+  touch-action: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 255, 155, 0.4) transparent;
+}
+
+/* Long entries: let a finger scroll the text instead of turning the wheel. */
+.archive-wheel[data-scrollable="true"],
+.archive-wheel[data-scrollable="true"] .archive-post {
+  touch-action: pan-y;
+}
+
+.section .archive-post p.archive-post__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: 14px;
+  color: var(--eggshell);
+  font-size: 1rem;
+}
+
+.archive-post__meta time {
+  color: var(--green);
+}
+
+.archive-post > h2 {
+  max-width: none;
+  margin-bottom: 20px;
+  font-size: clamp(1.8rem, 3.6vw, 3.4rem);
+  overflow-wrap: anywhere;
+}
+
+.archive-post__body {
+  color: #b7b9b1;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.archive-post__body > * + * {
+  margin-top: 1em !important;
+}
+
+.archive-post__body :is(h1, h2, h3, h4) {
+  font-size: 1.5rem;
+}
+
+.archive-post__body a {
+  color: var(--link-color);
+}
+
+.archive-post__body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.archive-timeline {
+  grid-area: timeline;
+  width: 100%;
+  height: var(--card-height);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 255, 155, 0.4) transparent;
+}
+
+.archive-timeline ol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 100%;
+  margin: 0;
+  padding: 10px 0;
+  list-style: none;
+}
+
+/* The vertical line the dots sit on. */
+.archive-timeline ol::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(140, 255, 155, 0.25);
+}
+
+.archive-timeline__entry {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 8px 6px 52px;
+  border: 0;
+  color: var(--muted);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Dot */
+.archive-timeline__entry::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(140, 255, 155, 0.5);
+  border-radius: 50%;
+  background: #0d0e0d;
+  transform: translate(-50%, -50%);
+}
+
+/* Stem from the dot out to the title */
+.archive-timeline__entry::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 28px;
+  height: 1px;
+  background: rgba(140, 255, 155, 0.35);
+}
+
+.archive-timeline__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1.25;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.archive-timeline__entry time {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+.archive-timeline__entry:hover,
+.archive-timeline__entry[aria-current="true"] {
+  color: var(--eggshell);
+}
+
+.archive-timeline__entry[aria-current="true"] time {
+  color: var(--green);
+}
+
+.archive-timeline__entry[aria-current="true"]::before {
+  width: 16px;
+  height: 16px;
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(140, 255, 155, 0.6);
+}
+
+.archive-timeline__entry:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
+@media (max-width: 760px) {
+  .archive-wheel-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "prev"
+      "wheel"
+      "next"
+      "timeline";
+  }
+
+  .archive-timeline {
+    height: auto;
+    max-height: 320px;
+    margin-top: 14px;
+  }
+}

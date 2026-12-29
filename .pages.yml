@@ -1,8 +1,13 @@
+media:
+  input: static/media
+  output: /media
+
 content:
   - name: opl-standard
     label: "OPL Standard Track"
     type: collection
     path: content/opl
+    exclude: [_index.md]
     filename: "v{fields.version}.md"
     format: yaml-frontmatter
     fields:
@@ -14,10 +19,10 @@ content:
         type: string
       - name: logo
         label: "Logo"
-        type: media
+        type: image
       - name: favicon
         label: "Favicon"
-        type: media
+        type: image
       - name: track
         label: "Track"
         type: string
@@ -27,7 +32,8 @@ content:
         type: boolean
       - name: changelog
         label: "Changelog"
-        type: array
+        type: string
+        list: true
       - name: body
         label: "Content"
         type: rich-text
@@ -36,6 +42,7 @@ content:
     label: "OPL No-AI Track"
     type: collection
     path: content/opl
+    exclude: [_index.md]
     filename: "v{fields.version}-nai.md"
     format: yaml-frontmatter
     fields:
@@ -47,10 +54,10 @@ content:
         type: string
       - name: logo
         label: "Logo"
-        type: media
+        type: image
       - name: favicon
         label: "Favicon"
-        type: media
+        type: image
       - name: track
         label: "Track"
         type: string
@@ -61,7 +68,39 @@ content:
         default: true
       - name: changelog
         label: "Changelog"
-        type: array
+        type: string
+        list: true
+      - name: body
+        label: "Content"
+        type: rich-text
+
+  - name: archive
+    label: "Archive"
+    type: collection
+    path: content/archive
+    exclude: [_index.md]
+    filename: "{year}-{month}-{day}-{primary}.md"
+    format: yaml-frontmatter
+    view:
+      fields: [title, date, status]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: "Title"
+        type: string
+        required: true
+      - name: date
+        label: "Date"
+        type: date
+        required: true
+      - name: status
+        label: "Status"
+        type: string
+        default: "UNSEALED"
       - name: body
         label: "Content"
         type: rich-text

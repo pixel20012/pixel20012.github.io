@@ -1,18 +1,27 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pixel20012 Archive</title>
-    <link rel="stylesheet" href="../style.css?v=13">
+    <link rel="stylesheet" href="../style.css?v=14">
     <link rel="icon" href="../media/pixel20012/brand-media/thething_singular-64sq.png">
-    <script src="../layout.js?v=3" defer></script>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "animejs": "https://cdn.jsdelivr.net/npm/animejs@4.4.1/dist/modules/index.js",
+        "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js"
+      }
+    }
+    </script>
+    <script type="module" src="../js/archive-wheel.js?v=3" defer></script>
+    <script type="module" src="../js/archive-background.js?v=3" defer></script>
   </head>
   <body data-page="archive" data-rail-context="BURIED NODE" data-rail-detail="LOW LIGHT">
     {{ partial "background.html" . }}
     {{ partial "site-header.html" . }}
-      {{ partial "archive-rail.html" . }}
+    {{ partial "archive-rail.html" . }}
 
     <main>
       <section class="page-hero archive-hero">
@@ -24,20 +33,53 @@
       </section>
 
       <section class="section final-section">
-        <div class="archive-list">
-          <article class="archive-post">
-            <span>FILE 0001 / STATUS: UNSEALED</span>
-            <h2>First post! 5/23/26</h2>
-            <p>
-              I honestly don't know what to put here... Thinking 'bout making repo of this into a github so I can better manage it and get used to using github again.  
-            </p>
-           <!-- <a href="#">Read file</a> -->
-          </article>
 
+        <div id="archive-bg-stage" class="archive-bg-stage" aria-hidden="true"></div>
 
+        {{/* Newest first; the oldest entry is FILE 0001. Entries are edited in Pages CMS
+               ("Archive") and live in content/archive/. */}}
+        {{ $entries := .RegularPages.ByDate.Reverse }}
+        <div class="archive-wheel-shell" data-archive-wheel-shell>
 
+          <button type="button" class="wheel-edge-button wheel-edge-button--prev" data-wheel-prev aria-label="Previous entry">
+            <span aria-hidden="true">▲</span>
+          </button>
 
+          <div class="archive-wheel" data-archive-wheel>
+            <div class="archive-wheel__track" data-wheel-track>
+              {{ range $i, $entry := $entries }}
+              <article class="archive-post" data-wheel-card data-entry="{{ .File.ContentBaseName }}">
+                <p class="archive-post__meta">
+                  <span>FILE {{ printf "%04d" (sub (len $entries) $i) }} / STATUS: {{ .Params.status | default "UNSEALED" }}</span>
+                  {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "1/2/06" }}</time>{{ end }}
+                </p>
+                <h2>{{ .Title }}</h2>
+                <div class="archive-post__body">{{ .Content }}</div>
+              </article>
+              {{ end }}
+            </div>
+          </div>
+
+          <button type="button" class="wheel-edge-button wheel-edge-button--next" data-wheel-next aria-label="Next entry">
+            <span aria-hidden="true">▼</span>
+          </button>
+
+          <nav class="archive-timeline" data-wheel-timeline aria-label="Archive entries">
+            <ol>
+              {{ range $entries }}
+              <li>
+                <button type="button" class="archive-timeline__entry" data-wheel-tick>
+                  <span class="archive-timeline__title">{{ .Title }}</span>
+                  {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "1/2/06" }}</time>{{ end }}
+                </button>
+              </li>
+              {{ end }}
+            </ol>
+          </nav>
+
+          <span class="visually-hidden" data-wheel-counter aria-live="polite"></span>
         </div>
+
       </section>
     </main>
     {{ partial "footer.html" . }}
