@@ -1,5 +1,5 @@
 ---
-title: Third entry (delete me)
+title: End of year stuff
 date: 2026-12-29
 status: End of year stuff
 ---
