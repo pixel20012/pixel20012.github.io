@@ -1,0 +1,19 @@
+{{- /* The site heptagon, with its bars cut by a checksum. The same file always
+       gives the same seal, and a new release gives a new one. Takes the
+       checksum as text (64 hex digits). Decoration only. */ -}}
+{{- $digit := dict "0" 0 "1" 1 "2" 2 "3" 3 "4" 4 "5" 5 "6" 6 "7" 7 "8" 8 "9" 9 "a" 10 "b" 11 "c" 12 "d" 13 "e" 14 "f" 15 -}}
+{{- $bars := slice (slice 326 546) (slice 232 808) (slice 138 844) (slice 44 881) (slice 35 917) (slice 35 953) (slice 35 989) (slice 35 953) (slice 35 917) (slice 44 881) (slice 138 845) (slice 232 809) (slice 326 548) -}}
+{{- $hash := lower . -}}
+{{- /* Red bars are down to the checksum too, but there is always at least one. */ -}}
+{{- $alwaysHot := index $digit (substr $hash 52 1) | default 6 -}}
+<svg class="vpm-seal" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+  {{- range $i, $bar := $bars }}
+  {{- $n := slice }}
+  {{- range seq 0 3 }}{{ $n = $n | append (index $digit (substr $hash (add (mul $i 4) .) 1)) }}{{ end }}
+  {{- $x := add 62 (mul $i 75) }}
+  {{- $y1 := index $bar 0 }}
+  {{- $y2 := index $bar 1 }}
+  <line class="vpm-seal__track" x1="{{ $x }}" y1="{{ $y1 }}" x2="{{ $x }}" y2="{{ $y2 }}"/>
+  <line class="vpm-seal__bar{{ if or (lt (index $n 3) 3) (eq $i (mod $alwaysHot 13)) }} vpm-seal__bar--hot{{ end }}" x1="{{ $x }}" y1="{{ $y1 }}" x2="{{ $x }}" y2="{{ $y2 }}" stroke-dasharray="{{ add 60 (mul (index $n 0) 16) }} {{ add 26 (mul (index $n 1) 7) }} {{ add 40 (mul (index $n 2) 12) }} 26" style="--i: {{ $i }}"/>
+  {{- end }}
+</svg>

@@ -4,6 +4,7 @@
         <a href="/" {{ if .IsHome }}aria-current="page"{{ end }}>Home</a>
         <a href="/guestbook/" {{ if eq .RelPermalink "/guestbook/" }}aria-current="page"{{ end }}>Guestbook</a>
         <a href="/archive/" {{ if eq .RelPermalink "/archive/" }}aria-current="page"{{ end }}>Archive</a>
+        <a href="/vpm/" {{ if eq .RelPermalink "/vpm/" }}aria-current="page"{{ end }}>VPM</a>
         <a href="/yearbook/" {{ if eq .RelPermalink "/yearbook/" }}aria-current="page"{{ end }}>Yearbook</a>
         <a href="/licensure/" {{ if eq .RelPermalink "/licensure/" }}aria-current="page"{{ end }}>Licensure</a>
     </nav>
