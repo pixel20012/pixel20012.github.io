@@ -8,7 +8,9 @@ content:
     type: collection
     path: content/opl
     exclude: [_index.md]
-    filename: "v{fields.version}.md"
+    filename:
+      template: "v{fields.version}.md"
+      field: create
     format: yaml-frontmatter
     fields:
       - name: version
@@ -43,7 +45,9 @@ content:
     type: collection
     path: content/opl
     exclude: [_index.md]
-    filename: "v{fields.version}-nai.md"
+    filename:
+      template: "v{fields.version}-nai.md"
+      field: create
     format: yaml-frontmatter
     fields:
       - name: version
