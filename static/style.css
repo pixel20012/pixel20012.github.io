@@ -777,6 +777,68 @@ a:active {
   margin: 20px 0 22px;
 }
 
+/* The two big square buttons on /opl/ */
+.licence-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 400px));
+  gap: clamp(14px, 2.5vw, 32px);
+  margin-top: 14px;
+}
+
+.licence-tile {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: clamp(10px, 1.6vw, 20px);
+  aspect-ratio: 1;
+  padding: clamp(12px, 1.8vw, 24px);
+  border: 2px solid var(--tile-color);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--tile-color) 22%, transparent), transparent 55%),
+    var(--panel);
+  box-shadow: 8px 8px 0 #000;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.licence-tile:hover,
+.licence-tile:focus-visible {
+  transform: translate(3px, 3px);
+  box-shadow: 5px 5px 0 #000, 0 0 32px color-mix(in srgb, var(--tile-color) 45%, transparent);
+  text-decoration: none;
+}
+
+.licence-tile:focus-visible {
+  outline: 3px solid var(--eggshell);
+  outline-offset: 4px;
+}
+
+.licence-tile__kicker {
+  justify-self: start;
+  color: var(--green);
+  font-size: clamp(0.62rem, 1.1vw, 0.82rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-align: left;
+}
+
+.licence-tile img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.licence-tile__title {
+  color: var(--eggshell);
+  font-family: var(--display-font);
+  font-size: clamp(1rem, 2.5vw, 2.1rem);
+  font-weight: bold;
+  line-height: 0.96;
+}
+
 .opl-hero-badge {
   width: 120px;
   height: auto;

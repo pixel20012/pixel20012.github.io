@@ -1,0 +1,6 @@
+{{- /* Covers an embed until it has loaded. Put it beside an iframe, inside a
+       positioned box. Takes the label to show. */ -}}
+<div class="frame-loader" data-frame-loader hidden>
+  {{ partial "loader-mark.html" . }}
+  <span>{{ . }}</span>
+</div>

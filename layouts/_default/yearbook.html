@@ -21,7 +21,7 @@
 
     <div class="slideshow-frame">
         <iframe 
-            src="https://docs.google.com/presentation/d/e/2PACX-1vQiVxs9H2rEpcZwaFMGKvL5C_EHFpz8yc76TGGQfmO31PfGxVJsdFSu-_6zapP25H_-EBwW-HSHOA--/pubembed?start=false&loop=false&delayms=3000" 
+            data-src="https://docs.google.com/presentation/d/e/2PACX-1vQiVxs9H2rEpcZwaFMGKvL5C_EHFpz8yc76TGGQfmO31PfGxVJsdFSu-_6zapP25H_-EBwW-HSHOA--/pubembed?start=false&loop=false&delayms=3000" 
             frameborder="0" 
             width="960" 
             height="569" 
@@ -29,6 +29,7 @@
             mozallowfullscreen="true" 
             webkitallowfullscreen="true">
         </iframe>
+        {{ partial "frame-loader.html" "Loading slideshow" }}
     </div>
 </section>
 {{ end }}

@@ -3,13 +3,19 @@
     <p class="section-label">Licensure / Legal Information</p>
     <h1>Open Pixel License</h1>
 
-    {{ $latest := index (sort (where .Pages "Params.track" "standard") "Params.version" "desc") 0 }}
-    <a href="{{ $latest.Permalink }}" class="button primary">
-        View Latest — v{{ $latest.Params.version }}
-    </a>
-    <a href="/tua/" class="button primary">
-        View the Transformative Use Addendum (TUA)
-    </a>
+    {{ $latest := partial "latest-opl.html" . }}
+    <div class="licence-tiles">
+        <a href="{{ $latest.RelPermalink }}" class="licence-tile" style="--tile-color: var(--periwinkle);">
+            <span class="licence-tile__kicker">View latest / v{{ $latest.Params.version }}</span>
+            <img src="/media/OPL-media/OPL_v1.2_null.png" alt="" width="1024" height="1024">
+            <span class="licence-tile__title">The Open Pixel License</span>
+        </a>
+        <a href="/tua/" class="licence-tile" style="--tile-color: var(--mulberry);">
+            <span class="licence-tile__kicker">View addendum / TUA</span>
+            <img src="/media/OPL-media/TUA.png" alt="" width="1024" height="1024">
+            <span class="licence-tile__title">Transformative Use Addendum</span>
+        </a>
+    </div>
 </section>
 
 <section class="section">

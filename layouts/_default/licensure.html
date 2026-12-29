@@ -1,6 +1,5 @@
 {{ define "main" }}
-{{/* Newest standard-track OPL, picked the same way as on the /opl/ page. */}}
-{{ $latestOPL := index (sort (where (site.GetPage "/opl").Pages "Params.track" "standard") "Params.version" "desc") 0 }}
+{{ $latestOPL := partial "latest-opl.html" . }}
 <section class="page-hero">
     <p class="section-label">Licensure / Legal Information</p>
     <h1>Licensing Information</h1>

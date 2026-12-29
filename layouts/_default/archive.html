@@ -3,12 +3,10 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {{/* Dark from the very first paint, so page changes never flash white. */}}
-    <meta name="color-scheme" content="dark">
     <title>Pixel20012 Archive</title>
-    <link rel="stylesheet" href="../style.css?v=15">
-    <link rel="stylesheet" href="../archive-zoom.css?v=2">
-    <script type="module" src="../js/page-loader.js?v=1"></script>
+    <link rel="stylesheet" href="../style.css?v=16">
+    {{ partial "loading-head.html" true }}
+    <link rel="stylesheet" href="../archive-zoom.css?v=3">
     <link rel="icon" href="../media/pixel20012/brand-media/thething_singular-64sq.png">
 
     <script type="importmap">
@@ -21,7 +19,7 @@
     </script>
     {{/* blocking="render": the wheel has to be on the right card before the
          zoom back from an entry page starts. */}}
-    <script type="module" src="../js/archive-wheel.js?v=5" blocking="render"></script>
+    <script type="module" src="../js/archive-wheel.js?v=6" blocking="render"></script>
     <script type="module" src="../js/archive-background.js?v=3" defer></script>
   </head>
   <body data-page="archive" data-rail-context="BURIED NODE" data-rail-detail="LOW LIGHT">

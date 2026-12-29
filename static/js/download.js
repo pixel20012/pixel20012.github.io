@@ -2,6 +2,19 @@
 // OPL Download Handler
 // =========================
 
+// Shows a button as working until its download is ready
+async function withBusy(button, download, ...details) {
+    if (button.getAttribute('aria-busy') === 'true') return;
+    button.setAttribute('aria-busy', 'true');
+    try {
+        // Let the busy look appear before building the PDF ties up the page
+        await new Promise(resolve => setTimeout(resolve, 50));
+        await download(...details);
+    } finally {
+        button.removeAttribute('aria-busy');
+    }
+}
+
 // Fetch helper
 async function fetchText(path) {
     const res = await fetch(path);

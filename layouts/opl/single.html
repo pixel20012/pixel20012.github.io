@@ -30,12 +30,12 @@
         <div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
             <button
                 class="button primary"
-                onclick="downloadOPLMarkdown('{{ .Params.version }}', {{ if eq .Params.track `nai` }}true{{ else }}false{{ end }})">
+                onclick="withBusy(this, downloadOPLMarkdown, '{{ .Params.version }}', {{ if eq .Params.track `nai` }}true{{ else }}false{{ end }})">
                 ↓ Download PDF (.pdf)
             </button>
             <button
                 class="button primary"
-                onclick="downloadOPLBundle('{{ .Params.version }}', {{ if eq .Params.track `nai` }}true{{ else }}false{{ end }})">
+                onclick="withBusy(this, downloadOPLBundle, '{{ .Params.version }}', {{ if eq .Params.track `nai` }}true{{ else }}false{{ end }})">
                 ↓ Download + TUA (.md)
             </button>
         </div>

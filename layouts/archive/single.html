@@ -10,14 +10,10 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {{/* Dark from the very first paint, so page changes never flash white. */}}
-    <meta name="color-scheme" content="dark">
     <title>{{ .Title }} - Pixel20012 Archive</title>
-    <link rel="stylesheet" href="/style.css?v=15">
-    <link rel="stylesheet" href="/archive-zoom.css?v=2">
-    {{/* blocking="render": without it the page can draw before it is ready for
-         the zoom, and the browser then skips the zoom. */}}
-    <script type="module" src="/js/page-loader.js?v=1" blocking="render"></script>
+    <link rel="stylesheet" href="/style.css?v=16">
+    {{ partial "loading-head.html" true }}
+    <link rel="stylesheet" href="/archive-zoom.css?v=3">
     <link rel="icon" href="/media/pixel20012/brand-media/thething_singular-64sq.png">
   </head>
   <body data-page="archive">

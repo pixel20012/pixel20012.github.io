@@ -1,0 +1,153 @@
+/* Everything a visitor sees while something loads. Script: js/page-loader.js */
+
+/* ---- The heptagon icon (partials/loader-mark.html) ---- */
+.loader-mark {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+
+.loader-mark line {
+  stroke: currentColor;
+  stroke-width: 34;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loader-bar 1.3s calc(var(--i) * 0.07s) ease-in-out infinite backwards;
+}
+
+@keyframes loader-bar {
+  0%, 70%, 100% { opacity: 0.2; transform: scaleY(0.55); }
+  30% { opacity: 1; transform: none; }
+}
+
+.page-loader,
+.frame-loader {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  color: var(--green);
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---- Changing page ---- */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(12, 13, 12, 0.72);
+  animation: loader-appear 0.2s ease-out;
+}
+
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 21;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--green) 0 10px, transparent 10px 14px);
+  /* Races ahead, then slows: the browser doesn't say how much is left. */
+  animation: page-progress 8s cubic-bezier(0.05, 0.75, 0.2, 1) both;
+}
+
+@keyframes page-progress {
+  from { clip-path: inset(0 92% 0 0); }
+  to { clip-path: inset(0 4% 0 0); }
+}
+
+@keyframes loader-appear {
+  from { opacity: 0; }
+}
+
+.page-loader[hidden],
+.page-progress[hidden],
+.frame-loader[hidden] {
+  display: none;
+}
+
+/* ---- Embeds: guestbook, slideshow ---- */
+.embed-shell,
+.slideshow-frame {
+  position: relative;
+}
+
+.frame-loader {
+  position: absolute;
+  inset: 0;
+  background: #0d0e0d;
+}
+
+/* Embedded sites keep their own colours on our dark pages. */
+iframe {
+  color-scheme: light;
+}
+
+/* ---- Webring ---- */
+.webring-loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--green);
+}
+
+.webring-loading .loader-mark {
+  width: 84px;
+  height: 84px;
+}
+
+/* ---- Pictures: bars sweep across the empty space, then the picture fades in ---- */
+img.is-loading {
+  background:
+    linear-gradient(90deg, transparent 30%, rgba(140, 255, 155, 0.45) 50%, transparent 70%) 0 0 / 300% 100%,
+    #141514;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 14px);
+  mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 14px);
+  animation: image-sweep 1.4s linear infinite;
+}
+
+img.has-loaded {
+  animation: loader-appear 0.35s ease-out;
+}
+
+@keyframes image-sweep {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0 0, 0 0; }
+}
+
+/* ---- Buttons that are working ---- */
+button[aria-busy="true"] {
+  cursor: progress;
+  background: repeating-linear-gradient(90deg, rgba(140, 255, 155, 0.3) 0 6px, transparent 6px 14px) 0 0 / 14px 100%;
+  animation: button-busy 0.5s linear infinite;
+}
+
+@keyframes button-busy {
+  to { background-position: 14px 0; }
+}
+
+/* Every button answers the press itself. */
+.button:active,
+.licence-tile:active,
+.wheel-edge-button:active {
+  transform: translate(5px, 5px);
+  box-shadow: 1px 1px 0 #080808;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-mark line,
+  .page-loader,
+  .page-progress,
+  img.is-loading,
+  img.has-loaded,
+  button[aria-busy="true"] {
+    animation: none;
+  }
+
+  .page-progress {
+    clip-path: inset(0 40% 0 0);
+  }
+}

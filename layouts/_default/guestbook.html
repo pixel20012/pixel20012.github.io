@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pixel20012 Guestbook</title>
-    <link rel="stylesheet" href="../style.css?v=13">
+    <link rel="stylesheet" href="../style.css?v=16">
+    {{ partial "loading-head.html" false }}
     <link rel="icon" href="../media/pixel20012/brand-media/thething_singular-64sq.png">
     <script src="../layout.js?v=3" defer></script>
   </head>
@@ -43,13 +44,15 @@
           <iframe
             class="guestbook-frame"
             title="Pixel20012 Atabook guestbook"
-            src="https://pixel20012.atabook.org"
+            data-src="https://pixel20012.atabook.org"
             loading="lazy"
           ></iframe>
+          {{ partial "frame-loader.html" "Contacting Atabook" }}
         </div>
       </section>
     </main>
 
     {{ partial "footer.html" . }}
+    {{ partial "page-loader.html" . }}
   </body>
 </html>
