@@ -2,7 +2,7 @@
        by part, so 1.10 counts as newer than 1.9. */ -}}
 {{- $latest := false -}}
 {{- $best := -1 -}}
-{{- range where (site.GetPage "/opl").RegularPages "Params.track" . -}}
+{{- range where (where site.RegularPages "Section" "opl") "Params.track" . -}}
   {{- $parts := split (string .Params.version) "." -}}
   {{- $rank := add (mul (int (index $parts 0)) 1000) (int (index $parts 1 | default "0")) -}}
   {{- if gt $rank $best -}}{{- $best = $rank -}}{{- $latest = . -}}{{- end -}}
