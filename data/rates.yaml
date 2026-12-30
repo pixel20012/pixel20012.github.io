@@ -1,0 +1,10 @@
+label: "Rate Sheet / Commissions & Consulting"
+rates:
+  - service: "Commercial Graphic Commission"
+    price: "60 USD"
+  - service: "Personal Graphic Commission"
+    price: "40 USD"
+  - service: "Professional Graphic Commission"
+    price: "80 USD"
+  - service: "Custom Project Quote"
+    price: "Contact first via Ko-Fi"

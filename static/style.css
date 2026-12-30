@@ -558,15 +558,28 @@ a:active {
 }
 
 .webring-panel {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 12px;
   place-items: center;
   margin-bottom: 24px;
   padding: 12px 0 18px;
+  overflow: hidden;
+}
+
+/* The grid sits on its own layer so its edges can fade out without fading the cards. */
+.webring-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
     radial-gradient(circle at 50% 48%, rgba(255, 29, 37, 0.14), transparent 16rem),
     repeating-linear-gradient(90deg, rgba(140, 255, 155, 0.035) 0 1px, transparent 1px 12px);
-  overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent);
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
+  pointer-events: none;
 }
 
 .webring-copy {
@@ -675,7 +688,7 @@ a:active {
   color: var(--red-hot);
 }
 
-.neocities-cards {
+.network-cards {
   margin-top: 18px;
 }
 

@@ -3,6 +3,31 @@ media:
   output: /media
 
 content:
+  - name: rates
+    label: "Rate Sheet"
+    type: file
+    path: data/rates.yaml
+    format: yaml
+    fields:
+      - name: label
+        label: "Section Label"
+        type: string
+        required: true
+      - name: rates
+        label: "Rates"
+        type: object
+        list: true
+        fields:
+          - name: service
+            label: "Service"
+            type: string
+            required: true
+          - name: price
+            label: "Price"
+            description: "Shown as written, e.g. 60 USD or 25 USD per Hour"
+            type: string
+            required: true
+
   - name: opl-standard
     label: "OPL Standard Track"
     type: collection

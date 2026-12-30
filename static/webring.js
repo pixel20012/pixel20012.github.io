@@ -14,15 +14,9 @@ const SWIPE_DISTANCE = 36; // px
 
 const fallbackSites = [
   {
-    id: "neocities",
-    name: "Neocities",
-    url: "https://neocities.org",
-    image: "images/neocities.png"
-  },
-  {
     id: "pixel20012",
     name: "Pixel20012",
-    url: "https://pixel20012.neocities.org",
+    url: "https://pixel20012.github.io",
     image: "images/placeholder.png"
   },
   {
