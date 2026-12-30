@@ -379,8 +379,8 @@
   background: var(--eggshell);
   font-family: var(--display-font);
   font-size: 1.5rem;
-  /* The site heptagon */
-  clip-path: polygon(50% 0, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0 60%, 10% 20%);
+  /* The site heptagon, point down */
+  clip-path: polygon(50% 100%, 90% 80%, 100% 40%, 75% 0, 25% 0, 0 40%, 10% 80%);
 }
 
 /* The line that joins one step to the next */
