@@ -13,7 +13,7 @@
         {{ with partial "latest-opl.html" "nai" }}
         <a href="{{ .RelPermalink }}" class="licence-tile" style="--tile-color: var(--mulberry);">
             <span class="licence-tile__kicker">View No-AI / v{{ .Params.version }}</span>
-            {{ partial "image.html" (dict "src" .Params.logo "alt" "" "widths" (slice 360 720 1024) "sizes" "(max-width: 480px) 260px, 350px") }}
+            {{ partial "image.html" (dict "src" "/media/OPL-media/OPL_v1.2-NAI_null.png" "alt" "" "widths" (slice 360 720 1024) "sizes" "(max-width: 480px) 260px, 350px") }}
             <span class="licence-tile__title">OPL No-AI Variant</span>
         </a>
         {{ end }}
