@@ -63,6 +63,24 @@
           "documentationUrl": "https://github.com/pixel20012/pixel20012.github.io/blob/main/static/vpm/sode-sleeve-rig-manual.md",
           "url": "https://pixel20012.github.io/vpm/io.github.pixel20012.sode-sleeve-rig-1.0.0.zip",
           "zipSHA256": "cd5af46f98ce18cf4f42db67eeaf65e063a194cbc5f4ebc1204c31b119686af2"
+        },
+        "1.1.0": {
+          "name": "io.github.pixel20012.sode-sleeve-rig",
+          "displayName": "Sode Sleeve Rig",
+          "version": "1.1.0",
+          "unity": "2022.3",
+          "author": {
+            "name": "Pixel20012"
+          },
+          "description": "Stabilize loose sleeves on humanoid VRChat avatars with Modular Avatar and NDMF. Choose sleeve bone names per outfit without renaming bones or unpacking prefabs.",
+          "vpmDependencies": {
+            "com.vrchat.avatars": ">=3.10.7 <4.0.0",
+            "nadena.dev.modular-avatar": ">=1.20.1 <2.0.0",
+            "nadena.dev.ndmf": ">=1.15.4 <2.0.0"
+          },
+          "documentationUrl": "https://github.com/pixel20012/pixel20012.github.io/blob/main/static/vpm/sode-sleeve-rig-manual.md",
+          "url": "https://pixel20012.github.io/vpm/io.github.pixel20012.sode-sleeve-rig-1.1.0.zip",
+          "zipSHA256": "a6fdbb83a0dcccad03d45ddbb1a7380704a6c311c3534b034a56b8b0b01ffbdc"
         }
       }
     }
