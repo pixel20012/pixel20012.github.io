@@ -34,8 +34,9 @@
        safeURL because Hugo blocks link types it doesn't know. */ -}}
 {{- $addLink := printf "vcc://vpm/addRepo?url=%s" (urlquery $feed.url) | safeURL -}}
 
-<link rel="stylesheet" href="/vpm-page.css?v=1">
+<link rel="stylesheet" href="/vpm-page.css?v=2">
 <script src="/js/vpm-copy.js?v=1" defer></script>
+<script type="module" src="/js/vpm-seal.js?v=1"></script>
 
 <div class="vpm">
 <section class="page-hero vpm-hero">

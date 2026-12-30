@@ -1,19 +1,35 @@
-{{- /* The site heptagon, with its bars cut by a checksum. The same file always
-       gives the same seal, and a new release gives a new one. Takes the
-       checksum as text (64 hex digits). Decoration only. */ -}}
+{{- /* Pixel's heptagon, with its bars broken up by a checksum. The same file
+       always gives the same seal, and a new release gives a new one. The pieces
+       scroll inside the shape (static/vpm-page.css). Takes the checksum as text
+       (64 hex digits). Decoration only. */ -}}
 {{- $digit := dict "0" 0 "1" 1 "2" 2 "3" 3 "4" 4 "5" 5 "6" 6 "7" 7 "8" 8 "9" 9 "a" 10 "b" 11 "c" 12 "d" 13 "e" 14 "f" 15 -}}
-{{- $bars := slice (slice 326 546) (slice 232 808) (slice 138 844) (slice 44 881) (slice 35 917) (slice 35 953) (slice 35 989) (slice 35 953) (slice 35 917) (slice 44 881) (slice 138 845) (slice 232 809) (slice 326 548) -}}
+{{- $bars := partial "heptagon-bars.html" . -}}
 {{- $hash := lower . -}}
+{{- $id := printf "seal-%s" (substr $hash 0 12) -}}
 {{- /* Red bars are down to the checksum too, but there is always at least one. */ -}}
-{{- $alwaysHot := index $digit (substr $hash 52 1) | default 6 -}}
-<svg class="vpm-seal" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+{{- $alwaysHot := mod (index $digit (substr $hash 60 1)) (len $bars) -}}
+<svg class="vpm-seal" viewBox="167 167 750 750" aria-hidden="true" focusable="false">
+  <clipPath id="{{ $id }}">
+    {{- range $bars }}<path d="{{ .d }}"/>{{ end -}}
+    {{- /* Two specks far outside the shape: browsers leak a hairline along the
+           edge of the cut-out, and these move that edge to where nothing is. */}}
+    <path d="M60,60h1v1h-1ZM1023,1023h1v1h-1Z"/>
+  </clipPath>
   {{- range $i, $bar := $bars }}
-  {{- $n := slice }}
-  {{- range seq 0 3 }}{{ $n = $n | append (index $digit (substr $hash (add (mul $i 4) .) 1)) }}{{ end }}
-  {{- $x := add 62 (mul $i 75) }}
-  {{- $y1 := index $bar 0 }}
-  {{- $y2 := index $bar 1 }}
-  <line class="vpm-seal__track" x1="{{ $x }}" y1="{{ $y1 }}" x2="{{ $x }}" y2="{{ $y2 }}"/>
-  <line class="vpm-seal__bar{{ if or (lt (index $n 3) 3) (eq $i (mod $alwaysHot 13)) }} vpm-seal__bar--hot{{ end }}" x1="{{ $x }}" y1="{{ $y1 }}" x2="{{ $x }}" y2="{{ $y2 }}" stroke-dasharray="{{ add 60 (mul (index $n 0) 16) }} {{ add 26 (mul (index $n 1) 7) }} {{ add 40 (mul (index $n 2) 12) }} 26" style="--i: {{ $i }}"/>
+  <path class="vpm-seal__track" d="{{ $bar.d }}" style="--i: {{ $i }}"/>
   {{- end }}
+  <g clip-path="url(#{{ $id }})">
+    {{- range $i, $bar := $bars }}
+    {{- $n := slice }}
+    {{- range seq 0 3 }}{{ $n = $n | append (index $digit (substr $hash (add (mul $i 4) .) 1)) }}{{ end }}
+    {{- /* Two pieces and two gaps, repeated. One full turn moves the bar by
+           exactly that length, so the loop has no seam. */ -}}
+    {{- $long := add 48 (mul (index $n 0) 11) }}
+    {{- $gap := add 22 (mul (index $n 1) 5) }}
+    {{- $short := add 26 (mul (index $n 2) 7) }}
+    {{- $turn := add $long $gap $short 22 }}
+    {{- $speed := add 26 (mul (index $n 3) 2) }}
+    <line class="vpm-seal__bar{{ if or (lt (index $n 3) 3) (eq $i $alwaysHot) }} vpm-seal__bar--hot{{ end }}" x1="{{ $bar.x }}" y1="167" x2="{{ $bar.x }}" y2="917" stroke-dasharray="{{ $long }} {{ $gap }} {{ $short }} 22" style="--i: {{ $i }}; --turn: {{ $turn }}; --time: {{ div (float $turn) $speed | printf "%.2f" }}"/>
+    {{- end }}
+  </g>
 </svg>

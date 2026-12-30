@@ -3,20 +3,21 @@
 /* ---- The heptagon icon (partials/loader-mark.html) ---- */
 .loader-mark {
   display: block;
+  flex: none;
   width: 112px;
-  height: 112px;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .loader-mark path {
   fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: loader-bar 1.3s calc(var(--i) * 0.07s) ease-in-out infinite backwards;
+  animation: loader-bar 1.4s calc(var(--i) * 0.07s) ease-in-out infinite backwards;
 }
 
+/* Only the light moves. The bars keep their size, so the heptagon keeps its shape. */
 @keyframes loader-bar {
-  0%, 70%, 100% { opacity: 0.2; transform: scaleY(0.55); }
-  30% { opacity: 1; transform: none; }
+  0%, 70%, 100% { opacity: 0.22; }
+  30% { opacity: 1; }
 }
 
 .page-loader,
@@ -95,7 +96,6 @@ iframe {
 
 .webring-loading .loader-mark {
   width: 84px;
-  height: 84px;
 }
 
 /* ---- Pictures: bars sweep across the empty space, then the picture fades in ---- */

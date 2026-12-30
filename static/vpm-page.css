@@ -16,37 +16,52 @@
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  aspect-ratio: 1;
 }
 
-.vpm-seal line {
+/* The whole heptagon stays faintly visible behind the pieces. */
+.vpm-seal__track {
+  fill: var(--eggshell);
+  opacity: 0.16;
+}
+
+/* Wider than the bars: the heptagon cuts the pieces to shape. */
+.vpm-seal__bar {
   stroke: var(--eggshell);
-  stroke-width: 36;
+  stroke-width: 50;
 }
 
-.vpm-seal .vpm-seal__track {
-  opacity: 0.22;
-}
-
-.vpm-seal .vpm-seal__bar--hot {
+.vpm-seal__bar--hot {
   stroke: var(--red-hot);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The same sweep of light as the loading icon, slower. */
+  .vpm-seal__track {
+    animation: vpm-seal-sweep 4.2s calc(var(--i) * 0.12s) ease-in-out infinite backwards;
+  }
+
+  /* js/vpm-seal.js speeds this up under the pointer and rests it off screen. */
   .vpm-seal__bar {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: calc(var(--i) * 18ms);
+    animation: vpm-seal-scroll calc(var(--time) * 1s) linear infinite;
   }
 
   .vpm-hero .vpm-seal__bar {
-    animation: vpm-seal-cut 0.7s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      vpm-seal-cut 0.7s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
+      vpm-seal-scroll calc(var(--time) * 1s) linear infinite;
   }
+}
 
-  .vpm-package:hover .vpm-seal__bar {
-    stroke-dashoffset: 120;
-  }
+@keyframes vpm-seal-sweep {
+  0%, 60%, 100% { opacity: 0.12; }
+  25% { opacity: 0.38; }
+}
+
+@keyframes vpm-seal-scroll {
+  to { stroke-dashoffset: var(--turn); }
 }
 
 @keyframes vpm-seal-cut {
