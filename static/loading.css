@@ -7,9 +7,8 @@
   height: 112px;
 }
 
-.loader-mark line {
-  stroke: currentColor;
-  stroke-width: 34;
+.loader-mark path {
+  fill: currentColor;
   transform-box: fill-box;
   transform-origin: center;
   animation: loader-bar 1.3s calc(var(--i) * 0.07s) ease-in-out infinite backwards;
@@ -138,7 +137,7 @@ button[aria-busy="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader-mark line,
+  .loader-mark path,
   .page-loader,
   .page-progress,
   img.is-loading,
